@@ -1,0 +1,128 @@
+# clean-repro: fresh copy at C:\Users\17893\AppData\Local\Temp\opencode\build\19980\clean-repro\clawhunt-19980-benchmark
+# date=2026-12-27T12:56:21Z platform=win32
+$ node --version    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=0.0
+  | v22.23.2
+
+$ npm.cmd --version    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=0.1
+  | 12.0.2
+
+$ C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe --version    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=0.0
+  | Python 3.12.10
+
+$ C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 tools/gen_seed.py --check    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=0.1
+  | fixtures: ok
+$ npm.cmd ci --no-audit --no-fund --loglevel=error    # cwd=clawhunt-19980-benchmark\task\initial
+  rc=0 secs=3.1
+  | added 128 packages in 3s
+$ npm.cmd test    # cwd=clawhunt-19980-benchmark\task\initial
+  rc=0 secs=1.6
+  |   duration_ms: 10.9493
+  |   type: 'test'
+  |   ...
+  | # Subtest: B15 窗口状态：调窗后重启恢复位置尺寸
+  | ok 15 - B15 窗口状态：调窗后重启恢复位置尺寸
+  |   ---
+  |   duration_ms: 27.3239
+  |   type: 'test'
+  |   ...
+  | # Subtest: B16 重启持久化：设备/巡检/主题全部保留
+  | ok 16 - B16 重启持久化：设备/巡检/主题全部保留
+  |   ---
+  |   duration_ms: 104.6047
+  |   type: 'test'
+  |   ...
+  | # Subtest: B17 巡检索备注命中文本过滤
+  | ok 17 - B17 巡检索备注命中文本过滤
+  |   ---
+  |   duration_ms: 26.3713
+  |   type: 'test'
+  |   ...
+  | # Subtest: B18 空状态：无设备 / 无匹配
+  | ok 18 - B18 空状态：无设备 / 无匹配
+  |   ---
+  |   duration_ms: 37.4008
+  |   type: 'test'
+  |   ...
+  | 1..18
+  | # tests 18
+  | # suites 0
+  | # pass 18
+  | # fail 0
+  | # cancelled 0
+  | # skipped 0
+  | # todo 0
+  | # duration_ms 1375.995
+  | npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  | npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  | npm notice run device-ledger@1.4.2 test
+  | npm notice run node --test tests/legacy/behaviors.test.js
+$ npm.cmd ci --no-audit --no-fund --loglevel=error    # cwd=clawhunt-19980-benchmark\solution\reference
+  rc=0 secs=3.6
+  | added 128 packages in 3s
+$ npm.cmd test    # cwd=clawhunt-19980-benchmark\solution\reference
+  rc=0 secs=7.1
+  |   duration_ms: 285.1467
+  |   type: 'test'
+  |   ...
+  | # Subtest: B15 窗口状态：调窗后重启恢复位置尺寸
+  | ok 15 - B15 窗口状态：调窗后重启恢复位置尺寸
+  |   ---
+  |   duration_ms: 344.1476
+  |   type: 'test'
+  |   ...
+  | # Subtest: B16 重启持久化：设备/巡检/主题全部保留
+  | ok 16 - B16 重启持久化：设备/巡检/主题全部保留
+  |   ---
+  |   duration_ms: 461.769
+  |   type: 'test'
+  |   ...
+  | # Subtest: B17 巡检索备注命中文本过滤
+  | ok 17 - B17 巡检索备注命中文本过滤
+  |   ---
+  |   duration_ms: 305.1165
+  |   type: 'test'
+  |   ...
+  | # Subtest: B18 空状态：无设备 / 无匹配
+  | ok 18 - B18 空状态：无设备 / 无匹配
+  |   ---
+  |   duration_ms: 318.0313
+  |   type: 'test'
+  |   ...
+  | 1..18
+  | # tests 18
+  | # suites 0
+  | # pass 18
+  | # fail 0
+  | # cancelled 0
+  | # skipped 0
+  | # todo 0
+  | # duration_ms 6880.6322
+  | npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  | npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  | npm notice run device-ledger@2.0.0 test
+  | npm notice run node --test tests/legacy/behaviors.test.js
+$ npm.cmd install --no-audit --no-fund --loglevel=error    # cwd=clawhunt-19980-benchmark\verifier
+  rc=0 secs=1.4
+  | added 63 packages in 1s
+$ C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 verifier/run_verifier.py --target solution/reference --out C:\Users\17893\AppData\Local\Temp\opencode\build\19980\clean-repro\clean-repro-report.json    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=23.5
+  | verifier: 64/64 checks passed -> C:\Users\17893\AppData\Local\Temp\opencode\build\19980\clean-repro\clean-repro-report.json
+  summary: 64/64 passed, failed=[]
+$ C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 tools/check_package.py --no-write    # cwd=clawhunt-19980-benchmark
+  rc=0 secs=1.1
+  | [OK] part task: task statement, docs, initial legacy Electron workspace (10/10 checks)
+  | [OK] part solution: reference workspace + patch + DESIGN + BENCHMARKS (10/10 checks)
+  | [OK] part verification: rubric + independent verifier + goldens + 9 variants + reports (23/23 checks)
+  | [OK] part provenance: README, SOURCES, LICENSE, THIRD-PARTY, UNIQUENESS, tools, logs (24/24 checks)
+  | 4/4 parts present
+  | manifest: ok (ok, 108 files)
+
+# SUMMARY: npm ci OK in task/initial, solution/reference and verifier (clean copy)
+# SUMMARY: initial npm test -> 18 pass / 0 fail; reference npm test -> 18 pass / 0 fail
+# SUMMARY: verifier reference -> 64/64 checks passed; check_package -> 4/4 parts present; manifest: ok
+# RESULT: initial_18_pass=True reference_18_pass=True verifier_64_of_64=True check_package_4_of_4_and_manifest_ok=True
+# clean-repro: OK
