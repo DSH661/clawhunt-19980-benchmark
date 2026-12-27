@@ -1,0 +1,1598 @@
+{
+ "format": "legacy-v1",
+ "nextDeviceId": 78,
+ "nextRoundId": 129,
+ "devices": [
+  {
+   "id": 1,
+   "code": "SB-0001",
+   "name": "照明配电箱",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-08-13",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 2,
+   "code": "SB-0002",
+   "name": "货梯",
+   "location": "办公楼",
+   "status": "fault",
+   "nextInspection": "2026-12-17",
+   "note": ""
+  },
+  {
+   "id": 3,
+   "code": "SB-0003",
+   "name": "门禁控制器",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-03-02",
+   "note": ""
+  },
+  {
+   "id": 4,
+   "code": "SB-0004",
+   "name": "自动扶梯",
+   "location": "消防控制室",
+   "status": "normal",
+   "nextInspection": "2026-12-01",
+   "note": ""
+  },
+  {
+   "id": 5,
+   "code": "SB-0005",
+   "name": "货架堆垛机",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-01-02",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 6,
+   "code": "SB-0006",
+   "name": "冷却塔风机",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-10-11",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 7,
+   "code": "SB-0007",
+   "name": "喷淋泵",
+   "location": "消防控制室",
+   "status": "normal",
+   "nextInspection": "2026-11-27",
+   "note": "外包维保"
+  },
+  {
+   "id": 8,
+   "code": "SB-0008",
+   "name": "通风机",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2026-11-02",
+   "note": ""
+  },
+  {
+   "id": 9,
+   "code": "SB-0009",
+   "name": "喷淋泵",
+   "location": "办公楼",
+   "status": "normal",
+   "nextInspection": "2026-05-20",
+   "note": ""
+  },
+  {
+   "id": 10,
+   "code": "SB-0010",
+   "name": "自动扶梯",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-05-22",
+   "note": "外包维保"
+  },
+  {
+   "id": 11,
+   "code": "SB-0011",
+   "name": "数控车床",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-08-12",
+   "note": ""
+  },
+  {
+   "id": 12,
+   "code": "SB-0012",
+   "name": "锅炉软水器",
+   "location": "厂区西侧",
+   "status": "normal",
+   "nextInspection": "2026-12-04",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 13,
+   "code": "SB-0013",
+   "name": "柴油发电机",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2027-01-11",
+   "note": ""
+  },
+  {
+   "id": 14,
+   "code": "SB-0014",
+   "name": "门禁控制器",
+   "location": "配电室",
+   "status": "normal",
+   "nextInspection": "2026-03-22",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 15,
+   "code": "SB-0015",
+   "name": "货梯",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-02-01",
+   "note": ""
+  },
+  {
+   "id": 16,
+   "code": "SB-0016",
+   "name": "冷却塔风机",
+   "location": "原料库房",
+   "status": "fault",
+   "nextInspection": "2026-10-04",
+   "note": ""
+  },
+  {
+   "id": 17,
+   "code": "SB-0017",
+   "name": "电动叉车",
+   "location": "一号车间",
+   "status": "fault",
+   "nextInspection": "2026-07-13",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 18,
+   "code": "SB-0018",
+   "name": "空压机",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2026-03-10",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 19,
+   "code": "SB-0019",
+   "name": "自动扶梯",
+   "location": "原料库房",
+   "status": "normal",
+   "nextInspection": "2026-01-01",
+   "note": "外包维保"
+  },
+  {
+   "id": 20,
+   "code": "SB-0020",
+   "name": "通风机",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-01-20",
+   "note": ""
+  },
+  {
+   "id": 21,
+   "code": "SB-0021",
+   "name": "冷却塔风机",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-01-29",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 22,
+   "code": "SB-0022",
+   "name": "污水处理泵",
+   "location": "二号车间",
+   "status": "normal",
+   "nextInspection": "2026-11-04",
+   "note": ""
+  },
+  {
+   "id": 23,
+   "code": "SB-0023",
+   "name": "喷淋泵",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-03-10",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 24,
+   "code": "SB-0024",
+   "name": "污水处理泵",
+   "location": "配电室",
+   "status": "normal",
+   "nextInspection": "2026-10-18",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 25,
+   "code": "SB-0025",
+   "name": "数控车床",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2026-12-02",
+   "note": ""
+  },
+  {
+   "id": 26,
+   "code": "SB-0026",
+   "name": "传送带",
+   "location": "二号车间",
+   "status": "normal",
+   "nextInspection": "2026-08-26",
+   "note": ""
+  },
+  {
+   "id": 27,
+   "code": "SB-0027",
+   "name": "货架堆垛机",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-10-31",
+   "note": ""
+  },
+  {
+   "id": 28,
+   "code": "SB-0028",
+   "name": "空压机",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-10-13",
+   "note": ""
+  },
+  {
+   "id": 29,
+   "code": "SB-0029",
+   "name": "空压机",
+   "location": "锅炉房",
+   "status": "normal",
+   "nextInspection": "2026-12-11",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 30,
+   "code": "SB-0030",
+   "name": "锅炉软水器",
+   "location": "锅炉房",
+   "status": "fault",
+   "nextInspection": "2026-11-22",
+   "note": ""
+  },
+  {
+   "id": 31,
+   "code": "SB-0031",
+   "name": "UPS 电源",
+   "location": "锅炉房",
+   "status": "maintenance",
+   "nextInspection": "2026-04-16",
+   "note": ""
+  },
+  {
+   "id": 32,
+   "code": "SB-0032",
+   "name": "配电柜",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-09-12",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 33,
+   "code": "SB-0033",
+   "name": "电动叉车",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-01-30",
+   "note": ""
+  },
+  {
+   "id": 34,
+   "code": "SB-0034",
+   "name": "货架堆垛机",
+   "location": "办公楼",
+   "status": "normal",
+   "nextInspection": "2026-03-13",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 35,
+   "code": "SB-0035",
+   "name": "锅炉软水器",
+   "location": "消防控制室",
+   "status": "normal",
+   "nextInspection": "2026-08-17",
+   "note": ""
+  },
+  {
+   "id": 36,
+   "code": "SB-0036",
+   "name": "门禁控制器",
+   "location": "办公楼",
+   "status": "normal",
+   "nextInspection": "2026-12-24",
+   "note": ""
+  },
+  {
+   "id": 37,
+   "code": "SB-0037",
+   "name": "监控摄像头",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-12-02",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 38,
+   "code": "SB-0038",
+   "name": "照明配电箱",
+   "location": "厂区西侧",
+   "status": "normal",
+   "nextInspection": "2026-02-03",
+   "note": ""
+  },
+  {
+   "id": 39,
+   "code": "SB-0039",
+   "name": "喷淋泵",
+   "location": "污水处理站",
+   "status": "normal",
+   "nextInspection": "2026-04-05",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 40,
+   "code": "SB-0040",
+   "name": "传送带",
+   "location": "原料库房",
+   "status": "normal",
+   "nextInspection": "2026-04-28",
+   "note": ""
+  },
+  {
+   "id": 41,
+   "code": "SB-0041",
+   "name": "冷却塔风机",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-01-08",
+   "note": ""
+  },
+  {
+   "id": 42,
+   "code": "SB-0042",
+   "name": "数控车床",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-11-24",
+   "note": "外包维保"
+  },
+  {
+   "id": 43,
+   "code": "SB-0043",
+   "name": "柴油发电机",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-01-11",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 44,
+   "code": "SB-0044",
+   "name": "喷淋泵",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-02-09",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 45,
+   "code": "SB-0045",
+   "name": "照明配电箱",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-08-11",
+   "note": ""
+  },
+  {
+   "id": 46,
+   "code": "SB-0046",
+   "name": "货架堆垛机",
+   "location": "泵房",
+   "status": "maintenance",
+   "nextInspection": "2026-09-02",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 47,
+   "code": "SB-0047",
+   "name": "制冷机组",
+   "location": "原料库房",
+   "status": "normal",
+   "nextInspection": "2026-12-26",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 48,
+   "code": "SB-0048",
+   "name": "照明配电箱",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-10-06",
+   "note": ""
+  },
+  {
+   "id": 49,
+   "code": "SB-0049",
+   "name": "照明配电箱",
+   "location": "厂区西侧",
+   "status": "fault",
+   "nextInspection": "2026-06-14",
+   "note": ""
+  },
+  {
+   "id": 50,
+   "code": "SB-0050",
+   "name": "制冷机组",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2026-10-08",
+   "note": ""
+  },
+  {
+   "id": 51,
+   "code": "SB-0051",
+   "name": "制冷机组",
+   "location": "厂区东侧",
+   "status": "normal",
+   "nextInspection": "2026-08-31",
+   "note": ""
+  },
+  {
+   "id": 52,
+   "code": "SB-0052",
+   "name": "照明配电箱",
+   "location": "锅炉房",
+   "status": "normal",
+   "nextInspection": "2026-09-29",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 53,
+   "code": "SB-0053",
+   "name": "传送带",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-10-01",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 54,
+   "code": "SB-0054",
+   "name": "通风机",
+   "location": "二号车间",
+   "status": "normal",
+   "nextInspection": "2026-01-20",
+   "note": "外包维保"
+  },
+  {
+   "id": 55,
+   "code": "SB-0055",
+   "name": "货梯",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-08-28",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 56,
+   "code": "SB-0056",
+   "name": "电动叉车",
+   "location": "锅炉房",
+   "status": "normal",
+   "nextInspection": "2026-04-22",
+   "note": ""
+  },
+  {
+   "id": 57,
+   "code": "SB-0057",
+   "name": "锅炉软水器",
+   "location": "锅炉房",
+   "status": "normal",
+   "nextInspection": "2026-03-28",
+   "note": "外包维保"
+  },
+  {
+   "id": 58,
+   "code": "SB-0058",
+   "name": "照明配电箱",
+   "location": "一号车间",
+   "status": "maintenance",
+   "nextInspection": "2026-04-09",
+   "note": ""
+  },
+  {
+   "id": 59,
+   "code": "SB-0059",
+   "name": "货梯",
+   "location": "办公楼",
+   "status": "maintenance",
+   "nextInspection": "2026-10-10",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 60,
+   "code": "SB-0060",
+   "name": "冷却塔风机",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-02-22",
+   "note": ""
+  },
+  {
+   "id": 61,
+   "code": "SB-0061",
+   "name": "监控摄像头",
+   "location": "厂区东侧",
+   "status": "normal",
+   "nextInspection": "2026-05-04",
+   "note": ""
+  },
+  {
+   "id": 62,
+   "code": "SB-0062",
+   "name": "锅炉软水器",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-07-20",
+   "note": ""
+  },
+  {
+   "id": 63,
+   "code": "SB-0063",
+   "name": "传送带",
+   "location": "办公楼",
+   "status": "normal",
+   "nextInspection": "2026-03-14",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 64,
+   "code": "SB-0064",
+   "name": "传送带",
+   "location": "消防控制室",
+   "status": "maintenance",
+   "nextInspection": "2026-11-16",
+   "note": ""
+  },
+  {
+   "id": 65,
+   "code": "SB-0065",
+   "name": "锅炉软水器",
+   "location": "泵房",
+   "status": "normal",
+   "nextInspection": "2026-11-23",
+   "note": ""
+  },
+  {
+   "id": 66,
+   "code": "SB-0066",
+   "name": "自动扶梯",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-09-13",
+   "note": ""
+  },
+  {
+   "id": 67,
+   "code": "SB-0067",
+   "name": "消防泵",
+   "location": "配电室",
+   "status": "normal",
+   "nextInspection": "2026-05-30",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 68,
+   "code": "SB-0068",
+   "name": "冷却塔风机",
+   "location": "成品库房",
+   "status": "normal",
+   "nextInspection": "2026-09-09",
+   "note": ""
+  },
+  {
+   "id": 69,
+   "code": "SB-0069",
+   "name": "污水处理泵",
+   "location": "厂区西侧",
+   "status": "normal",
+   "nextInspection": "2026-07-02",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 70,
+   "code": "SB-0070",
+   "name": "电动叉车",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-12-04",
+   "note": ""
+  },
+  {
+   "id": 71,
+   "code": "SB-0071",
+   "name": "消防泵",
+   "location": "厂区西侧",
+   "status": "normal",
+   "nextInspection": "2026-11-08",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 72,
+   "code": "SB-0072",
+   "name": "冷却塔风机",
+   "location": "装卸月台",
+   "status": "normal",
+   "nextInspection": "2026-10-29",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 73,
+   "code": "SB-0073",
+   "name": "UPS 电源",
+   "location": "三号车间",
+   "status": "normal",
+   "nextInspection": "2026-02-10",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 74,
+   "code": "SB-0074",
+   "name": "自动扶梯",
+   "location": "原料库房",
+   "status": "normal",
+   "nextInspection": "2026-05-16",
+   "note": "运行噪音偏大"
+  },
+  {
+   "id": 75,
+   "code": "SB-0075",
+   "name": "制冷机组",
+   "location": "一号车间",
+   "status": "normal",
+   "nextInspection": "2026-01-29",
+   "note": "待备件到货后处理"
+  },
+  {
+   "id": 76,
+   "code": "SB-0076",
+   "name": "门禁控制器",
+   "location": "厂区东侧",
+   "status": "normal",
+   "nextInspection": "2026-11-29",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "id": 77,
+   "code": "SB-0077",
+   "name": "电动叉车",
+   "location": "消防控制室",
+   "status": "normal",
+   "nextInspection": "2026-12-21",
+   "note": ""
+  }
+ ],
+ "rounds": [
+  {
+   "rid": 1,
+   "deviceId": 1,
+   "date": "2026-04-02",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 2,
+   "deviceId": 1,
+   "date": "2026-10-11",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 3,
+   "deviceId": 1,
+   "date": "2026-05-04",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 4,
+   "deviceId": 2,
+   "date": "2026-10-21",
+   "result": "fault",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 5,
+   "deviceId": 2,
+   "date": "2025-11-25",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 6,
+   "deviceId": 2,
+   "date": "2026-05-19",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 7,
+   "deviceId": 3,
+   "date": "2025-09-14",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 8,
+   "deviceId": 5,
+   "date": "2026-01-13",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 9,
+   "deviceId": 5,
+   "date": "2026-08-20",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 10,
+   "deviceId": 6,
+   "date": "2025-09-27",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 11,
+   "deviceId": 6,
+   "date": "2025-07-04",
+   "result": "fault",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 12,
+   "deviceId": 6,
+   "date": "2026-05-28",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 13,
+   "deviceId": 6,
+   "date": "2025-09-25",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 14,
+   "deviceId": 7,
+   "date": "2026-02-13",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 15,
+   "deviceId": 8,
+   "date": "2026-01-08",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 16,
+   "deviceId": 8,
+   "date": "2025-09-16",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 17,
+   "deviceId": 8,
+   "date": "2026-06-16",
+   "result": "fault",
+   "note": "外包维保"
+  },
+  {
+   "rid": 18,
+   "deviceId": 11,
+   "date": "2026-07-31",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 19,
+   "deviceId": 12,
+   "date": "2026-05-26",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 20,
+   "deviceId": 12,
+   "date": "2026-02-22",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 21,
+   "deviceId": 14,
+   "date": "2026-06-12",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 22,
+   "deviceId": 14,
+   "date": "2026-02-26",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 23,
+   "deviceId": 14,
+   "date": "2025-07-31",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 24,
+   "deviceId": 15,
+   "date": "2026-10-09",
+   "result": "fault",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 25,
+   "deviceId": 15,
+   "date": "2025-10-07",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 26,
+   "deviceId": 17,
+   "date": "2025-11-06",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 27,
+   "deviceId": 18,
+   "date": "2026-11-12",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 28,
+   "deviceId": 18,
+   "date": "2026-03-14",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 29,
+   "deviceId": 19,
+   "date": "2026-02-15",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 30,
+   "deviceId": 20,
+   "date": "2025-11-17",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 31,
+   "deviceId": 20,
+   "date": "2025-12-21",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 32,
+   "deviceId": 21,
+   "date": "2025-10-02",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 33,
+   "deviceId": 22,
+   "date": "2026-05-06",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 34,
+   "deviceId": 22,
+   "date": "2025-09-09",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 35,
+   "deviceId": 22,
+   "date": "2026-08-20",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 36,
+   "deviceId": 22,
+   "date": "2026-01-08",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 37,
+   "deviceId": 24,
+   "date": "2026-04-26",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 38,
+   "deviceId": 24,
+   "date": "2025-11-19",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 39,
+   "deviceId": 24,
+   "date": "2026-07-13",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 40,
+   "deviceId": 25,
+   "date": "2026-02-01",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 41,
+   "deviceId": 26,
+   "date": "2026-01-09",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 42,
+   "deviceId": 28,
+   "date": "2026-09-16",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 43,
+   "deviceId": 28,
+   "date": "2026-06-07",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 44,
+   "deviceId": 28,
+   "date": "2026-02-21",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 45,
+   "deviceId": 30,
+   "date": "2025-12-18",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 46,
+   "deviceId": 30,
+   "date": "2026-07-24",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 47,
+   "deviceId": 30,
+   "date": "2025-10-25",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 48,
+   "deviceId": 32,
+   "date": "2026-03-27",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 49,
+   "deviceId": 33,
+   "date": "2026-03-23",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 50,
+   "deviceId": 33,
+   "date": "2025-11-02",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 51,
+   "deviceId": 33,
+   "date": "2026-07-04",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 52,
+   "deviceId": 33,
+   "date": "2026-06-12",
+   "result": "fault",
+   "note": "外包维保"
+  },
+  {
+   "rid": 53,
+   "deviceId": 34,
+   "date": "2026-07-29",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 54,
+   "deviceId": 36,
+   "date": "2026-09-27",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 55,
+   "deviceId": 36,
+   "date": "2026-10-14",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 56,
+   "deviceId": 38,
+   "date": "2026-05-12",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 57,
+   "deviceId": 38,
+   "date": "2026-02-23",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 58,
+   "deviceId": 39,
+   "date": "2026-01-11",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 59,
+   "deviceId": 39,
+   "date": "2025-10-03",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 60,
+   "deviceId": 39,
+   "date": "2025-08-07",
+   "result": "fault",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 61,
+   "deviceId": 41,
+   "date": "2026-06-24",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 62,
+   "deviceId": 41,
+   "date": "2025-10-28",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 63,
+   "deviceId": 41,
+   "date": "2025-07-05",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 64,
+   "deviceId": 43,
+   "date": "2026-01-25",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 65,
+   "deviceId": 43,
+   "date": "2026-10-18",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 66,
+   "deviceId": 43,
+   "date": "2025-08-08",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 67,
+   "deviceId": 43,
+   "date": "2026-08-15",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 68,
+   "deviceId": 44,
+   "date": "2026-02-06",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 69,
+   "deviceId": 44,
+   "date": "2026-01-20",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 70,
+   "deviceId": 44,
+   "date": "2026-04-30",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 71,
+   "deviceId": 45,
+   "date": "2026-09-29",
+   "result": "fault",
+   "note": "外包维保"
+  },
+  {
+   "rid": 72,
+   "deviceId": 45,
+   "date": "2026-04-24",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 73,
+   "deviceId": 46,
+   "date": "2025-12-11",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 74,
+   "deviceId": 47,
+   "date": "2026-02-12",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 75,
+   "deviceId": 48,
+   "date": "2026-03-03",
+   "result": "fault",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 76,
+   "deviceId": 48,
+   "date": "2026-06-08",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 77,
+   "deviceId": 48,
+   "date": "2025-12-06",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 78,
+   "deviceId": 49,
+   "date": "2026-01-30",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 79,
+   "deviceId": 50,
+   "date": "2026-03-11",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 80,
+   "deviceId": 50,
+   "date": "2026-01-22",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 81,
+   "deviceId": 50,
+   "date": "2026-01-21",
+   "result": "fault",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 82,
+   "deviceId": 50,
+   "date": "2026-01-27",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 83,
+   "deviceId": 51,
+   "date": "2026-09-27",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 84,
+   "deviceId": 51,
+   "date": "2026-01-23",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 85,
+   "deviceId": 51,
+   "date": "2026-07-17",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 86,
+   "deviceId": 51,
+   "date": "2026-06-18",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 87,
+   "deviceId": 53,
+   "date": "2026-07-20",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 88,
+   "deviceId": 54,
+   "date": "2026-05-15",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 89,
+   "deviceId": 55,
+   "date": "2026-01-22",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 90,
+   "deviceId": 57,
+   "date": "2026-04-03",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 91,
+   "deviceId": 57,
+   "date": "2025-08-09",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 92,
+   "deviceId": 57,
+   "date": "2026-05-04",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 93,
+   "deviceId": 58,
+   "date": "2026-08-10",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 94,
+   "deviceId": 58,
+   "date": "2026-08-29",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 95,
+   "deviceId": 59,
+   "date": "2026-01-22",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 96,
+   "deviceId": 59,
+   "date": "2026-03-04",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 97,
+   "deviceId": 59,
+   "date": "2026-01-19",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 98,
+   "deviceId": 60,
+   "date": "2026-02-17",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 99,
+   "deviceId": 61,
+   "date": "2026-10-09",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 100,
+   "deviceId": 64,
+   "date": "2025-07-16",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 101,
+   "deviceId": 64,
+   "date": "2026-08-06",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 102,
+   "deviceId": 64,
+   "date": "2025-12-23",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 103,
+   "deviceId": 65,
+   "date": "2026-05-20",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 104,
+   "deviceId": 65,
+   "date": "2026-07-21",
+   "result": "fault",
+   "note": "外包维保"
+  },
+  {
+   "rid": 105,
+   "deviceId": 65,
+   "date": "2025-10-07",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 106,
+   "deviceId": 65,
+   "date": "2025-10-29",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 107,
+   "deviceId": 66,
+   "date": "2026-03-12",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 108,
+   "deviceId": 66,
+   "date": "2026-01-25",
+   "result": "fault",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 109,
+   "deviceId": 66,
+   "date": "2026-02-06",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 110,
+   "deviceId": 67,
+   "date": "2025-08-23",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 111,
+   "deviceId": 68,
+   "date": "2025-12-13",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 112,
+   "deviceId": 68,
+   "date": "2026-01-01",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 113,
+   "deviceId": 68,
+   "date": "2025-08-19",
+   "result": "fault",
+   "note": "外包维保"
+  },
+  {
+   "rid": 114,
+   "deviceId": 69,
+   "date": "2026-01-23",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 115,
+   "deviceId": 72,
+   "date": "2025-10-10",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 116,
+   "deviceId": 73,
+   "date": "2025-12-21",
+   "result": "ok",
+   "note": "外包维保"
+  },
+  {
+   "rid": 117,
+   "deviceId": 73,
+   "date": "2026-06-22",
+   "result": "fault",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 118,
+   "deviceId": 73,
+   "date": "2025-10-16",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 119,
+   "deviceId": 73,
+   "date": "2026-11-10",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 120,
+   "deviceId": 74,
+   "date": "2026-06-22",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 121,
+   "deviceId": 75,
+   "date": "2026-11-10",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 122,
+   "deviceId": 75,
+   "date": "2026-10-16",
+   "result": "ok",
+   "note": "待备件到货后处理"
+  },
+  {
+   "rid": 123,
+   "deviceId": 75,
+   "date": "2025-11-16",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 124,
+   "deviceId": 76,
+   "date": "2025-08-09",
+   "result": "ok",
+   "note": "上次检修更换轴承"
+  },
+  {
+   "rid": 125,
+   "deviceId": 76,
+   "date": "2026-05-16",
+   "result": "ok",
+   "note": "运行噪音偏大"
+  },
+  {
+   "rid": 126,
+   "deviceId": 76,
+   "date": "2026-09-19",
+   "result": "ok",
+   "note": ""
+  },
+  {
+   "rid": 127,
+   "deviceId": 77,
+   "date": "2025-07-26",
+   "result": "fault",
+   "note": ""
+  },
+  {
+   "rid": 128,
+   "deviceId": 77,
+   "date": "2026-02-13",
+   "result": "ok",
+   "note": ""
+  }
+ ]
+}
