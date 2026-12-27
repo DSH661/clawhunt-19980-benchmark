@@ -1,0 +1,9 @@
+{
+  "name": "b5-10967-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "#10967 判分器自有依赖（与被测 workspace 无共享）",
+  "dependencies": {
+    "jsdom": "24.1.3"
+  }
+}
