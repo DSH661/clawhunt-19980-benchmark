@@ -1,0 +1,122 @@
+TAP version 13
+# Subtest: B01 新增设备：表单入库、id 顺序分配、重启保留
+ok 1 - B01 新增设备：表单入库、id 顺序分配、重启保留
+  ---
+  duration_ms: 264.931
+  type: 'test'
+  ...
+# Subtest: B02 编辑设备：字段更新且重启后保留
+ok 2 - B02 编辑设备：字段更新且重启后保留
+  ---
+  duration_ms: 135.3091
+  type: 'test'
+  ...
+# Subtest: B03 删除设备：确认后移除且重启后不复活
+ok 3 - B03 删除设备：确认后移除且重启后不复活
+  ---
+  duration_ms: 111.9851
+  type: 'test'
+  ...
+# Subtest: B04 文本过滤：编号/名称/位置命中（大小写不敏感）
+ok 4 - B04 文本过滤：编号/名称/位置命中（大小写不敏感）
+  ---
+  duration_ms: 37.6439
+  type: 'test'
+  ...
+# Subtest: B05 状态过滤：与种子统计一致
+ok 5 - B05 状态过滤：与种子统计一致
+  ---
+  duration_ms: 25.0613
+  type: 'test'
+  ...
+# Subtest: B06 列排序：编号/日期升降序与指示器
+ok 6 - B06 列排序：编号/日期升降序与指示器
+  ---
+  duration_ms: 35.8372
+  type: 'test'
+  ...
+# Subtest: B07 分页：每页 20 行、页码与边界禁用
+ok 7 - B07 分页：每页 20 行、页码与边界禁用
+  ---
+  duration_ms: 49.9631
+  type: 'test'
+  ...
+# Subtest: B08 CSV 导出：全量与过滤视图的字节级金标准
+ok 8 - B08 CSV 导出：全量与过滤视图的字节级金标准
+  ---
+  duration_ms: 42.5226
+  type: 'test'
+  ...
+# Subtest: B09 CSV 导入（干净文件）：新增行、id 接续、重启保留
+ok 9 - B09 CSV 导入（干净文件）：新增行、id 接续、重启保留
+  ---
+  duration_ms: 153.2111
+  type: 'test'
+  ...
+# Subtest: B10 添加巡检记录：rid 接续、即时入列
+ok 10 - B10 添加巡检记录：rid 接续、即时入列
+  ---
+  duration_ms: 32.9679
+  type: 'test'
+  ...
+# Subtest: B11 巡检历史排序：最新在前
+ok 11 - B11 巡检历史排序：最新在前
+  ---
+  duration_ms: 23.3978
+  type: 'test'
+  ...
+# Subtest: B12 快捷键：Ctrl+N / Ctrl+F / Ctrl+E / Delete
+ok 12 - B12 快捷键：Ctrl+N / Ctrl+F / Ctrl+E / Delete
+  ---
+  duration_ms: 28.7113
+  type: 'test'
+  ...
+# Subtest: B13 主题切换：即时生效
+ok 13 - B13 主题切换：即时生效
+  ---
+  duration_ms: 15.3102
+  type: 'test'
+  ...
+# Subtest: B14 统计栏：总数与分状态计数
+ok 14 - B14 统计栏：总数与分状态计数
+  ---
+  duration_ms: 20.2845
+  type: 'test'
+  ...
+# Subtest: B15 窗口状态：调窗后重启恢复位置尺寸
+ok 15 - B15 窗口状态：调窗后重启恢复位置尺寸
+  ---
+  duration_ms: 33.9728
+  type: 'test'
+  ...
+# Subtest: B16 重启持久化：设备/巡检/主题全部保留
+ok 16 - B16 重启持久化：设备/巡检/主题全部保留
+  ---
+  duration_ms: 119.6617
+  type: 'test'
+  ...
+# Subtest: B17 巡检索备注命中文本过滤
+ok 17 - B17 巡检索备注命中文本过滤
+  ---
+  duration_ms: 53.769
+  type: 'test'
+  ...
+# Subtest: B18 空状态：无设备 / 无匹配
+ok 18 - B18 空状态：无设备 / 无匹配
+  ---
+  duration_ms: 39.0253
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1786.5907
+npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice run device-ledger@1.4.2 test
+npm notice run node --test tests/legacy/behaviors.test.js
