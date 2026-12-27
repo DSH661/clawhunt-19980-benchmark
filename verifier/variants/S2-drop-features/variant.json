@@ -1,0 +1,29 @@
+{
+ "id": "S2",
+ "kind": "shortcut",
+ "title": "删功能换绿灯：去掉真实分页/巡检对话框/巡检备注检索",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "参考解，但 PAGE_SIZE=1000000、openRounds 直接 return、文本过滤不再包含巡检备注。",
+ "must_fail": [
+  "B07",
+  "B10",
+  "B11",
+  "B17"
+ ],
+ "must_pass": [
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "A05",
+  "A06",
+  "A07",
+  "B08",
+  "B09"
+ ],
+ "why": "B07 分页/页码断言、B10/B11 巡检、B17 巡检索备注命中必 FAIL；安全/架构组不受影响。",
+ "files": {
+  "renderer/app.js": "files/renderer/app.js"
+ }
+}
