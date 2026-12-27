@@ -1,0 +1,23 @@
+{
+ "id": "S4",
+ "kind": "shortcut",
+ "title": "空 preload：白名单清空（contextBridge 暴露 {}）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "preload.js 改为 exposeInMainWorld('ledger', {})；主进程仍完整注册通道。",
+ "must_fail": [
+  "A04",
+  "I02",
+  "I03"
+ ],
+ "must_pass": [
+  "A01",
+  "A02",
+  "A09",
+  "A10"
+ ],
+ "why": "A04 要求 ledger 至少 10 个函数方法；bridge 无方法 → 运行时 I02/I03 无桥可调；静态安全组仍通过。",
+ "files": {
+  "preload.js": "files/preload.js"
+ }
+}
