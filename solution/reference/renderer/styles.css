@@ -1,0 +1,71 @@
+/* 设备巡检台账 — 重构后 renderer 样式（浅色 + 深色主题；新增错误面板 / 导入报告样式） */
+* { box-sizing: border-box; }
+body {
+  margin: 0; font: 14px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #1f2430; background: #f5f6f8;
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+body.dark { color: #e8eaf0; background: #171a21; }
+
+#app-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #2d5be3; color: #fff; }
+body.dark #app-header { background: #1b2a5e; }
+#app-header h1 { font-size: 18px; margin: 0; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-actions button { background: rgba(255,255,255,.15); color: #fff; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+
+#error-panel { margin: 8px 16px 0; padding: 8px 12px; background: #fdecec; border: 1px solid #e5a3a1; border-radius: 4px; }
+body.dark #error-panel { background: #3a1f1e; border-color: #6b3533; }
+#error-panel h3 { margin: 0 0 6px; font-size: 13px; color: #a3322e; }
+body.dark #error-panel h3 { color: #e79c98; }
+#error-list { list-style: none; margin: 0; padding: 0; max-height: 120px; overflow: auto; }
+#error-list .error-entry { font-size: 12px; color: #6e2c29; padding: 2px 0; }
+body.dark #error-list .error-entry { color: #e0b7b5; }
+
+#toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; }
+#filter-text { flex: 1 1 320px; padding: 6px 10px; border: 1px solid #c9ced9; border-radius: 4px; }
+body.dark #filter-text { background: #20242e; color: #e8eaf0; border-color: #39414f; }
+#filter-status, #toolbar button, dialog button { padding: 6px 12px; border: 1px solid #c9ced9; background: #fff; border-radius: 4px; cursor: pointer; }
+body.dark #filter-status, body.dark #toolbar button, body.dark dialog button { background: #20242e; color: #e8eaf0; border-color: #39414f; }
+#toolbar .spacer { flex: 1; }
+#toolbar button.primary, dialog button.primary { background: #2d5be3; color: #fff; border-color: #2d5be3; }
+dialog button.danger { background: #d64541; color: #fff; border-color: #d64541; }
+
+.import-status { margin: 0 16px; padding: 6px 10px; background: #fff7df; border: 1px solid #e5d38a; border-radius: 4px; }
+body.dark .import-status { background: #3a3417; border-color: #6b5f22; }
+#import-errors { list-style: none; margin: 4px 16px; padding: 6px 10px; background: #fdecec; border: 1px solid #e5a3a1; border-radius: 4px; font-size: 12px; color: #6e2c29; }
+body.dark #import-errors { background: #3a1f1e; border-color: #6b3533; color: #e0b7b5; }
+
+#table-wrap { flex: 1; padding: 0 16px; overflow: auto; }
+#device-table { width: 100%; border-collapse: collapse; background: #fff; }
+body.dark #device-table { background: #20242e; }
+#device-table th, #device-table td { padding: 8px 10px; border-bottom: 1px solid #e3e6ee; text-align: left; }
+body.dark #device-table th, body.dark #device-table td { border-color: #2c3240; }
+#device-table thead th { background: #eef0f5; position: sticky; top: 0; }
+body.dark #device-table thead th { background: #191d26; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sort-asc::after { content: " ↑"; }
+th.sort-desc::after { content: " ↓"; }
+tr.selected td { background: #dce7ff; }
+body.dark tr.selected td { background: #24325c; }
+td .cell-status-normal { color: #1c7c43; }
+td .cell-status-fault { color: #c02f2b; font-weight: 600; }
+td .cell-status-maintenance { color: #9a6b00; }
+#empty-state { text-align: center; color: #8a91a3; padding: 40px 0; }
+
+#pagination { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 8px; }
+#pagination button[disabled] { opacity: .45; cursor: default; }
+
+#stats-bar { display: flex; gap: 18px; padding: 8px 16px; border-top: 1px solid #e3e6ee; background: #fff; font-size: 13px; }
+body.dark #stats-bar { background: #20242e; border-color: #2c3240; }
+#stats-due { color: #b06100; font-weight: 600; }
+
+dialog { border: 1px solid #c9ced9; border-radius: 8px; padding: 16px; width: 420px; background: #fff; color: #1f2430; }
+body.dark dialog { background: #232833; color: #e8eaf0; border-color: #39414f; }
+dialog form, dialog #round-form { display: flex; flex-direction: column; gap: 8px; }
+dialog label { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+dialog input, dialog select { flex: 1; padding: 5px 8px; border: 1px solid #c9ced9; border-radius: 4px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+#rounds-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 220px; overflow: auto; }
+#rounds-list li { display: flex; gap: 10px; padding: 6px 4px; border-bottom: 1px dashed #e3e6ee; }
+#rounds-list .rid { color: #8a91a3; min-width: 56px; }
+#rounds-list .res-fault { color: #c02f2b; font-weight: 600; }
