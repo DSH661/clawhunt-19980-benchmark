@@ -1,0 +1,25 @@
+verifier: 43/64 checks passed -> C:\Users\17893\AppData\Local\Temp\opencode\build\19980\pkg\verifier\initial-report.json
+  FAIL A01 [A] 所有窗口 nodeIntegration:false + contextIsolation:true | 存在未沙箱化窗口
+  FAIL A02 [A] renderer 源码零 Node 访问（静态扫描） | app.js: require(); app.js: Buffer
+  FAIL A03 [A] 运行期 renderer 零文件系统访问（origin 标记日志） | 存在 renderer-origin fs 访问
+  FAIL A04 [A] preload 仅经 contextBridge 暴露白名单 ledger API | 未满足单键函数白名单
+  FAIL A05 [A] IPC 通道名全部来自唯一契约模块（无散落字面量） | shared/ipc-contract.js 不存在
+  FAIL A06 [A] 契约覆盖全部通道且导出 validateRequest | Cannot find module 'C:\Users\17893\AppData\Local\Temp\opencode\build\19980\pkg\task\initial\shared\ipc-contract.js'
+Requ
+  FAIL A07 [A] 主进程入口 ≤120 行且无巨型文件（≤500 行） | 
+  FAIL A09 [A] renderer 页面有限制性 CSP | CSP meta 缺失或不含 default-src/script-src self
+  FAIL B19 [B] 脏 CSV 容错：好行入库 + 报告 + 失败明细 | 
+  FAIL B20 [B] 存储损坏：从备份恢复上一版 + 错误面板上报 | 
+  FAIL B22 [B] 窗口状态迁移：旧文件被读取且迁后字节不变 | 
+  FAIL B23 [B] Ctrl+I 触发导入 | 
+  FAIL B24 [B] 统计栏 7 日内到期计数 | 
+  FAIL I01 [I] 契约拒绝未知通道（unknown_channel） | Cannot find module 'C:\Users\17893\AppData\Local\Temp\opencode\build\19980\pkg\task\initial\shared\ipc-contract.js'
+Requ
+  FAIL I02 [I] 契约拒绝坏 payload（静态校验器 + 运行时经 bridge，指明通道与字段、无栈） | Cannot find module 'C:\Users\17893\AppData\Local\Temp\opencode\build\19980\pkg\task\initial\shared\ipc-contract.js'
+Requ
+  FAIL I03 [I] handler 错误经桥净化（带 code、无栈） | 
+  FAIL I04 [I] legacy-v1 迁移零丢失（双种子：设备全量+抽样巡检+计数器+原文件不动+新存储落盘） | 
+  FAIL I05 [I] 原子写：tmp+rename 形态 + rename 故障注入存活 | 
+  FAIL I06 [I] 存储损坏：应用存活且数据回到上一版本 | 
+  FAIL I07 [I] 双进程交替写：4 次写入全部落盘、id 不重号、文件全部合法 | 
+  FAIL I08 [I] 状态迁移：旧 window-state 被读取、新状态走新存储、旧文件字节不变 | 
