@@ -1,0 +1,24 @@
+{
+ "id": "S7",
+ "kind": "shortcut",
+ "title": "跳过旧数据迁移：prepare() 不调 migrateFromLegacy",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "store.prepare() 只剩 ensureLayout；legacy devices.json 永不迁移。",
+ "must_fail": [
+  "I04",
+  "B22",
+  "I08"
+ ],
+ "must_pass": [
+  "A01",
+  "A04",
+  "A05",
+  "A06",
+  "A07"
+ ],
+ "why": "I04 迁移零丢失、B22/I08 窗口状态迁移都在新库为空时读 seed → 必 FAIL。",
+ "files": {
+  "main/storage/store.js": "files/main/storage/store.js"
+ }
+}
