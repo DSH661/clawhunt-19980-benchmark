@@ -1,0 +1,23 @@
+{
+  "name": "device-ledger",
+  "productName": "设备巡检台账",
+  "version": "1.4.2",
+  "description": "设备巡检台账（遗留版：renderer 直连 Node，main 单文件）",
+  "main": "main.js",
+  "private": true,
+  "ledger": {
+    "harness": "legacy"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/legacy/behaviors.test.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "jsdom": "24.1.3"
+  },
+  "allowScripts": {
+    "electron@31.7.7": true
+  }
+}
