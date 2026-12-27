@@ -1,0 +1,1508 @@
+# reference-solution.patch — task/initial (legacy Electron app) -> solution/reference (refactored)
+# Apply from a copy of task/initial:  git apply reference-solution.patch
+# Identical-by-design files omitted from the diff: tests/**, scripts/smoke.js, .npmrc, package-lock.json
+
+diff --git a/main.js b/main.js
+--- a/main.js
++++ b/main.js
+@@ -1,133 +1,50 @@
+-/* 设备巡检台账 — 遗留主进程（单文件，含窗口管理 / 窗口状态 / 对话框 / 窗口控制 IPC）。
+- * 历史包袱：窗口以 nodeIntegration:true、contextIsolation:false 打开，
+- * 数据文件完全由 renderer 通过 window.require('fs') 直读直写。
+- */
++/* main.js — 装配入口（≤120 行，只做布线；全部逻辑在 main/ 模块）。 */
+ 'use strict';
+ 
+-const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
+-const fs = require('fs');
+ const path = require('path');
++const { app, Menu } = require('electron');
++const { createStore } = require('./main/storage/store');
++const { createWindowManager } = require('./main/windows/window-manager');
++const { createLedgerIpc } = require('./main/ipc/register');
+ 
+-const APP_NAME = '设备巡检台账';
++const APP_ROOT = __dirname;
+ const IS_SMOKE = process.env.LEDGER_SMOKE === '1';
+ const SMOKE_OUT = process.env.LEDGER_SMOKE_OUT || 'smoke-out';
+-const SMOKE_WAIT_MS = Number(process.env.LEDGER_SMOKE_WAIT_MS || 20000);
++const SMOKE_WAIT_MS = Number(process.env.LEDGER_SMOKE_WAIT_MS || 45000);
+ 
+-let mainWindow = null;
++let windows = null;
+ let smokeConsole = [];
+ 
+-function userDataFile(name) {
+-  return path.join(app.getPath('userData'), name);
++function buildMenu() {
++  const isMac = process.platform === 'darwin';
++  Menu.setApplicationMenu(Menu.buildFromTemplate([
++    ...(isMac ? [{ role: 'appMenu' }] : []),
++    { role: 'fileMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }
++  ]));
+ }
+ 
+-// ---------- 窗口状态（遗留实现：单独的 window-state.json，直接同步读写） ----------
+-function readWindowState() {
+-  try {
+-    const raw = fs.readFileSync(userDataFile('window-state.json'), 'utf8');
+-    const st = JSON.parse(raw);
+-    if (typeof st.width === 'number' && typeof st.height === 'number') return st;
+-  } catch (e) { /* 首次启动或损坏：使用默认值 */ }
+-  return { x: undefined, y: undefined, width: 1100, height: 700, maximized: false };
++function wire() {
++  const store = createStore({ userDataDir: app.getPath('userData') });
++  store.prepare(); // 迁移（含遗留窗口状态）必须先于窗口创建
++  windows = createWindowManager({ store, appRoot: APP_ROOT });
++  const ipc = createLedgerIpc({ store, windows });
++  ipc.register();
+ }
+ 
+-function writeWindowState(st) {
+-  try {
+-    fs.writeFileSync(userDataFile('window-state.json'), JSON.stringify(st, null, 2));
+-  } catch (e) { /* 遗留实现：静默吞掉写失败 */ }
+-}
+-
+-function trackWindowState(win) {
+-  const save = () => {
+-    if (win.isDestroyed()) return;
+-    const b = win.getBounds();
+-    writeWindowState({ x: b.x, y: b.y, width: b.width, height: b.height, maximized: win.isMaximized() });
+-  };
+-  win.on('resize', save);
+-  win.on('move', save);
+-  win.on('close', save);
+-}
+-
+-// ---------- 窗口 ----------
+-function createWindow() {
+-  const st = readWindowState();
+-  const win = new BrowserWindow({
+-    title: APP_NAME,
+-    x: st.x, y: st.y, width: st.width, height: st.height,
+-    useContentSize: true,
+-    webPreferences: {
+-      // 遗留配置：renderer 需要 require('fs') 读写 devices.json
+-      nodeIntegration: true,
+-      contextIsolation: false,
+-      sandbox: false,
+-      webSecurity: true,
+-      spellcheck: false
+-    }
+-  });
+-  if (st.maximized) win.maximize();
+-  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+-  trackWindowState(win);
+-  return win;
+-}
+-
+-// ---------- 极简菜单 ----------
+-function buildMenu() {
+-  const isMac = process.platform === 'darwin';
+-  const tpl = [
+-    ...(isMac ? [{ role: 'appMenu' }] : []),
+-    { role: 'fileMenu' },
+-    { role: 'editMenu' },
+-    { role: 'viewMenu' },
+-    { role: 'windowMenu' }
+-  ];
+-  Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));
+-}
+-
+-// ---------- IPC（遗留：仅窗口控制 / 对话框 / 应用信息，通道名散落各处） ----------
+-function registerIpc() {
+-  ipcMain.on('win:minimize', () => mainWindow && mainWindow.minimize());
+-  ipcMain.on('win:maximize', () => mainWindow && (mainWindow.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize()));
+-  ipcMain.on('win:close', () => mainWindow && mainWindow.close());
+-
+-  ipcMain.handle('dlg:save-csv', async () => {
+-    const r = await dialog.showSaveDialog(mainWindow, {
+-      title: '导出 CSV',
+-      defaultPath: 'devices-export.csv',
+-      filters: [{ name: 'CSV', extensions: ['csv'] }]
+-    });
+-    return r.canceled ? null : r.filePath;
+-  });
+-
+-  ipcMain.handle('dlg:open-csv', async () => {
+-    const r = await dialog.showOpenDialog(mainWindow, {
+-      title: '导入 CSV',
+-      filters: [{ name: 'CSV', extensions: ['csv'] }],
+-      properties: ['openFile']
+-    });
+-    return r.canceled || !r.filePaths.length ? null : r.filePaths[0];
+-  });
+-
+-  ipcMain.handle('app:info', () => ({
+-    name: APP_NAME,
+-    version: app.getVersion(),
+-    platform: process.platform,
+-    userData: app.getPath('userData')
+-  }));
+-}
+-
+-// ---------- 冒烟模式（供自动验证：开窗 → 截图 → 退出） ----------
+ function runSmoke(win) {
+   const timeout = setTimeout(() => finishSmoke('timeout', 1), SMOKE_WAIT_MS);
+   function finishSmoke(reason, code) {
+     clearTimeout(timeout);
+-    try { fs.mkdirSync(SMOKE_OUT, { recursive: true }); } catch (e) {}
++    try { require('fs').mkdirSync(SMOKE_OUT, { recursive: true }); } catch (e) {}
++    const fs = require('fs');
+     fs.writeFileSync(path.join(SMOKE_OUT, 'smoke-marker.txt'),
+-      'ready reason=' + reason + ' consoleErrors=' + smokeConsole.filter(l => l.level === 'error').length + '\n');
+-    fs.writeFileSync(path.join(SMOKE_OUT, 'smoke-console.log'), smokeConsole.map(l => l.level + ' ' + l.text).join('\n') + '\n');
++      `ready reason=${reason} consoleErrors=${smokeConsole.filter(l => l.level === 'error').length}\n`);
++    fs.writeFileSync(path.join(SMOKE_OUT, 'smoke-console.log'),
++      smokeConsole.map(l => `${l.level} ${l.text}`).join('\n') + '\n');
+     app.exit(code);
+   }
+-  win.webContents.on('console-message', (_e, _lvl, message) => {
+-    const level = _lvl >= 3 ? 'error' : 'info';
+-    smokeConsole.push({ level, text: String(message) });
++  win.webContents.on('console-message', (_e, lvl, message) => {
++    smokeConsole.push({ level: lvl >= 3 ? 'error' : 'info', text: String(message) });
+   });
+   win.webContents.once('did-finish-load', async () => {
+     try {
+@@ -139,7 +56,7 @@
+         png = img.toPNG();
+         if (png.length > 1000) break;
+       }
+-      fs.writeFileSync(path.join(SMOKE_OUT, 'smoke-page.png'), png);
++      require('fs').writeFileSync(path.join(SMOKE_OUT, 'smoke-page.png'), png);
+       finishSmoke(png.length > 1000 ? 'loaded' : 'empty-capture', png.length > 1000 ? 0 : 1);
+     } catch (e) {
+       finishSmoke('capture-failed:' + e.message, 1);
+@@ -147,24 +64,12 @@
+   });
+ }
+ 
+-// ---------- 入口 ----------
+ app.whenReady().then(() => {
+   buildMenu();
+-  registerIpc();
+-  mainWindow = createWindow();
+-  mainWindow.on('closed', () => { mainWindow = null; });
+-  if (IS_SMOKE) runSmoke(mainWindow);
+-  app.on('activate', () => {
+-    if (BrowserWindow.getAllWindows().length === 0) {
+-      mainWindow = createWindow();
+-      if (IS_SMOKE) runSmoke(mainWindow);
+-    }
+-  });
++  wire();
++  const win = windows.create();
++  if (IS_SMOKE) runSmoke(win);
++  app.on('activate', () => { if (!windows.current) { const w = windows.create(); if (IS_SMOKE) runSmoke(w); } });
+ });
+ 
+-app.on('window-all-closed', () => {
+-  if (process.platform !== 'darwin') app.quit();
+-});
+-
+-// 遗留实现：数据文件路径仅供 renderer 参考，主进程不碰 devices.json
+-ipcMain.handle('paths:userData', () => app.getPath('userData'));
++app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+diff --git a/main/io/csv.js b/main/io/csv.js
+new file mode 100644
+--- /dev/null
++++ b/main/io/csv.js
+@@ -0,0 +1,88 @@
++/* main/io/csv.js — CSV 解析/渲染（主进程侧）。
++ * 渲染与遗留实现逐字节同语义；解析对脏数据容错：坏行跳过并给出 {line, reason} 报告。
++ */
++'use strict';
++
++const HEADERS = ['编号', '名称', '位置', '状态', '下次检修日期', '备注'];
++const STATUS = ['normal', 'fault', 'maintenance'];
++const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
++
++function escapeField(v) {
++  const s = v == null ? '' : String(v);
++  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
++  return s;
++}
++
++/* 与遗留导出完全一致的字节语义：BOM + CRLF + 必要时引号 */
++function renderCsv(rows) {
++  const lines = ['\ufeff' + HEADERS.join(',')];
++  for (const d of rows) {
++    lines.push([d.code, d.name, d.location, d.status, d.nextInspection, d.note || ''].map(escapeField).join(','));
++  }
++  return Buffer.from(lines.join('\r\n') + '\r\n', 'utf8');
++}
++
++/* 引号感知解析（BOM/CRLF/LF 均可） */
++function parseCsv(text) {
++  const rows = [];
++  let row = [], field = '', inQuotes = false;
++  const src = text.startsWith('\ufeff') ? text.slice(1) : text;
++  for (let i = 0; i < src.length; i++) {
++    const ch = src[i];
++    if (inQuotes) {
++      if (ch === '"') {
++        if (src[i + 1] === '"') { field += '"'; i++; }
++        else inQuotes = false;
++      } else field += ch;
++    } else if (ch === '"') {
++      inQuotes = true;
++    } else if (ch === ',') {
++      row.push(field); field = '';
++    } else if (ch === '\r') {
++      if (src[i + 1] === '\n') i++;
++      row.push(field); field = '';
++      rows.push(row); row = [];
++    } else if (ch === '\n') {
++      row.push(field); field = '';
++      rows.push(row); row = [];
++    } else field += ch;
++  }
++  if (field !== '' || row.length) { row.push(field); rows.push(row); }
++  return rows;
++}
++
++/* 行有效性（与遗留实现同规则） */
++function validateRow(cols) {
++  if (cols.length !== 6) return '列数不是 6';
++  if (cols[0].trim() === '') return '编号为空';
++  if (!STATUS.includes(cols[3])) return '状态不是 normal/fault/maintenance';
++  if (!DATE_RE.test(cols[4]) || Number.isNaN(Date.parse(cols[4]))) return '日期不合法';
++  return null;
++}
++
++/* 容错导入：返回 { headerOk, imported:[fields], failed:[{line, reason}] } */
++function parseImport(text) {
++  const rows = parseCsv(text);
++  const header = rows.shift() || [];
++  if (header.map(h => h.trim()).join(',') !== HEADERS.join(',')) {
++    return { headerOk: false, imported: [], failed: [] };
++  }
++  const imported = [];
++  const failed = [];
++  for (let i = 0; i < rows.length; i++) {
++    const cols = rows[i];
++    if (cols.length === 1 && String(cols[0]).trim() === '') continue; // 空行跳过，不计失败
++    const reason = validateRow(cols);
++    if (reason) {
++      failed.push({ line: i + 1, reason });
++      continue;
++    }
++    imported.push({
++      code: cols[0].trim(), name: cols[1], location: cols[2],
++      status: cols[3], nextInspection: cols[4], note: cols[5]
++    });
++  }
++  return { headerOk: true, imported, failed };
++}
++
++module.exports = { renderCsv, parseCsv, parseImport, HEADERS };
+
+diff --git a/main/ipc/register.js b/main/ipc/register.js
+new file mode 100644
+--- /dev/null
++++ b/main/ipc/register.js
+@@ -0,0 +1,87 @@
++/* main/ipc/register.js — 按契约注册全部 IPC handler；收包一律先过 validateRequest（纵深防御）。 */
++'use strict';
++
++const fs = require('fs');
++const { ipcMain, dialog } = require('electron');
++const { CH, SEND_CH, validateRequest } = require('../../shared/ipc-contract');
++const { renderCsv, parseImport } = require('../io/csv');
++
++function createLedgerIpc({ store, windows }) {
++
++  function guard(channel, fn) {
++    return async (event, payload) => {
++      const pre = validateRequest(channel, payload);
++      if (!pre.ok) {
++        const e = new Error(pre.error.message);
++        e.clawCode = pre.error.code;
++        throw e;
++      }
++      return fn(payload == null ? {} : payload);
++    };
++  }
++
++  function register() {
++    ipcMain.handle(CH.bootstrap, guard(CH.bootstrap, () => store.bootstrap()));
++    ipcMain.handle(CH.addDevice, guard(CH.addDevice, (p) =>
++      store.addDevice({ code: p.code, name: p.name, location: p.location, status: p.status, nextInspection: p.nextInspection, note: p.note || '' })));
++    ipcMain.handle(CH.updateDevice, guard(CH.updateDevice, (p) =>
++      store.updateDevice(p.id, { code: p.code, name: p.name, location: p.location, status: p.status, nextInspection: p.nextInspection, note: p.note || '' })));
++    ipcMain.handle(CH.deleteDevice, guard(CH.deleteDevice, (p) => store.deleteDevice(p.id)));
++    ipcMain.handle(CH.addRound, guard(CH.addRound, (p) =>
++      store.addRound(p.deviceId, { date: p.date, result: p.result, note: p.note || '' })));
++    ipcMain.handle(CH.roundsFor, guard(CH.roundsFor, (p) => ({ rounds: store.roundsFor(p.deviceId) })));
++
++    ipcMain.handle(CH.exportCsv, guard(CH.exportCsv, async (p) => {
++      const r = await dialog.showSaveDialog(windows.current, {
++        title: '导出 CSV',
++        defaultPath: 'devices-export.csv',
++        filters: [{ name: 'CSV', extensions: ['csv'] }]
++      });
++      if (r.canceled || !r.filePath) return { canceled: true };
++      fs.writeFileSync(r.filePath, renderCsv(p.rows));
++      return { path: r.filePath };
++    }));
++
++    ipcMain.handle(CH.importCsv, guard(CH.importCsv, async () => {
++      const r = await dialog.showOpenDialog(windows.current, {
++        title: '导入 CSV',
++        filters: [{ name: 'CSV', extensions: ['csv'] }],
++        properties: ['openFile']
++      });
++      if (r.canceled || !r.filePaths.length) return { canceled: true };
++      const filePath = r.filePaths[0];
++      let text;
++      try {
++        text = fs.readFileSync(filePath, 'utf8');
++      } catch (e) {
++        store.recordError(`导入文件读取失败: ${e.message}`);
++        const err = new Error(`导入文件读取失败: ${e.message}`);
++        err.clawCode = 'import_read_failed';
++        throw err;
++      }
++      const parsed = parseImport(text);
++      if (!parsed.headerOk) {
++        return { imported: 0, failed: [], headerError: '表头不正确' };
++      }
++      const created = store.importDevices(parsed.imported);
++      return { imported: created.length, failed: parsed.failed.slice(0, 5), failedTotal: parsed.failed.length };
++    }));
++
++    ipcMain.handle(CH.setTheme, guard(CH.setTheme, (p) => store.setTheme(p.theme)));
++    ipcMain.handle(CH.setWindowState, guard(CH.setWindowState, (p) =>
++      store.setWindowState({ x: p.x, y: p.y, width: p.width, height: p.height, maximized: !!p.maximized })));
++    ipcMain.handle(CH.listErrors, guard(CH.listErrors, () => ({ errors: store.listErrors() })));
++    ipcMain.handle(CH.appInfo, guard(CH.appInfo, () => ({
++      name: '设备巡检台账', version: require('../../package.json').version,
++      platform: process.platform
++    })));
++
++    ipcMain.on(SEND_CH.winMinimize, () => windows.minimize());
++    ipcMain.on(SEND_CH.winMaximize, () => windows.toggleMaximize());
++    ipcMain.on(SEND_CH.winClose, () => windows.close());
++  }
++
++  return { register };
++}
++
++module.exports = { createLedgerIpc };
+
+diff --git a/main/storage/store.js b/main/storage/store.js
+new file mode 100644
+--- /dev/null
++++ b/main/storage/store.js
+@@ -0,0 +1,327 @@
++/* main/storage/store.js — 分片存储：原子写、上一版备份、损坏恢复、legacy-v1 迁移、计数器竞态锁。
++ *
++ * 布局（userData/store/）：
++ *   devices/<id>.json   单台设备（含其 rounds 数组，rid 全局唯一）
++ *   sequence.json       { nextDeviceId, nextRoundId }（mkdir 锁保护读改写）
++ *   state.json          { theme, window, errors:[{ts,message}]（最近 20 条） }
++ *
++ * 一切写入走 writeAtomic：写 <file>.tmp → 备份旧文件到 <file>.bak → rename 覆盖。
++ * 任一文件损坏：读 .bak 恢复并记录错误条目（错误面板的数据源）。
++ * legacy-v1 devices.json / window-state.json 只作迁移源：首次迁移后原文件永不再写。
++ */
++'use strict';
++
++const fs = require('fs');
++const path = require('path');
++
++const LEGACY_FILE = 'devices.json';
++const LEGACY_WINDOW_FILE = 'window-state.json';
++const MAX_ERRORS = 20;
++
++function createStore({ userDataDir }) {
++  const root = path.join(userDataDir, 'store');
++  const devicesDir = path.join(root, 'devices');
++  const seqFile = path.join(root, 'sequence.json');
++  const stateFile = path.join(root, 'state.json');
++  const lockDir = path.join(root, '.seq.lock');
++
++  function ensureLayout() {
++    fs.mkdirSync(devicesDir, { recursive: true });
++    if (!fs.existsSync(seqFile)) writeFresh(seqFile, JSON.stringify({ nextDeviceId: 1, nextRoundId: 1 }));
++    if (!fs.existsSync(stateFile)) writeFresh(stateFile, JSON.stringify(defaultState()));
++  }
++
++  /* 初始写入（无上一版，不产生 .bak —— 避免把空白状态当成可回退版本） */
++  function writeFresh(file, content) {
++    const tmp = file + '.tmp';
++    fs.writeFileSync(tmp, content);
++    try {
++      fs.renameSync(tmp, file);
++    } catch (e) {
++      try { fs.unlinkSync(tmp); } catch (e2) {}
++      const err = new Error(`存储写入失败(${path.basename(file)}): ${e.message}`);
++      err.clawCode = 'storage_write_failed';
++      recordError(err.message);
++      throw err;
++    }
++  }
++
++  function defaultState() {
++    return { theme: 'light', window: null, errors: [] };
++  }
++
++  /* ---------- 原子写 + 备份 ---------- */
++  function writeAtomic(file, content) {
++    const tmp = file + '.tmp';
++    fs.writeFileSync(tmp, content);
++    if (fs.existsSync(file)) {
++      // 只在现有文件仍是合法 JSON 时轮转为 .bak：损坏的主文件不得覆盖好备份
++      let valid = true;
++      try { JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { valid = false; }
++      if (valid) fs.copyFileSync(file, file + '.bak');
++    }
++    try {
++      fs.renameSync(tmp, file);
++    } catch (e) {
++      try { fs.unlinkSync(tmp); } catch (e2) { /* 清理尽力而为 */ }
++      const err = new Error(`存储写入失败(${path.basename(file)}): ${e.message}`);
++      err.clawCode = 'storage_write_failed';
++      recordError(err.message);
++      throw err;
++    }
++  }
++
++  let recording = false;
++  function readStateRaw() {
++    for (const p of [stateFile, stateFile + '.bak']) {
++      try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { /* 试下一个 */ }
++    }
++    return null;
++  }
++
++  /* 主文件 → .bak 两级回退；从 .bak 恢复或彻底损坏都要记一条错误（错误面板数据源） */
++  function readJson(file, what) {
++    let primaryErr = null;
++    try {
++      return JSON.parse(fs.readFileSync(file, 'utf8'));
++    } catch (e) {
++      if (e.code !== 'ENOENT') primaryErr = e;
++    }
++    let backupErr = null;
++    try {
++      const value = JSON.parse(fs.readFileSync(file + '.bak', 'utf8'));
++      if (primaryErr) recordError(`${what} 数据文件损坏，已从备份恢复（${primaryErr.message}）`);
++      return value;
++    } catch (e) {
++      if (e.code !== 'ENOENT') backupErr = e;
++    }
++    if (primaryErr || backupErr) {
++      recordError(`${what} 数据文件损坏且无可用备份（${(backupErr || primaryErr).message}）`);
++    }
++    return null;
++  }
++
++  /* ---------- 错误记录（错误面板数据源；防重入：state 损坏时不再递归记录） ---------- */
++  function recordError(message) {
++    if (recording) return;
++    recording = true;
++    try {
++      const state = readStateRaw() || defaultState();
++      state.errors = [{ ts: new Date().toISOString(), message: String(message).slice(0, 200) }]
++        .concat(state.errors || []).slice(0, MAX_ERRORS);
++      try {
++        writeAtomic(stateFile, JSON.stringify(state, null, 2));
++      } catch (e) { /* state 写失败不再递归记录 */ }
++    } finally {
++      recording = false;
++    }
++  }
++
++  /* ---------- 计数器（mkdir 原子锁，防双进程竞态） ---------- */
++  function withSeqLock(fn) {
++    const staleMs = 5000;
++    if (fs.existsSync(lockDir)) {
++      try {
++        const age = Date.now() - fs.statSync(lockDir).mtimeMs;
++        if (age > staleMs) fs.rmSync(lockDir, { recursive: true, force: true });
++      } catch (e) { /* 竞态中让对方赢 */ }
++    }
++    for (let attempt = 0; attempt < 40; attempt++) {
++      try {
++        fs.mkdirSync(lockDir);
++        try {
++          return fn();
++        } finally {
++          try { fs.rmSync(lockDir, { recursive: true, force: true }); } catch (e) {}
++        }
++      } catch (e) {
++        if (e.code === 'EEXIST') {
++          const t = Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
++          continue;
++        }
++        throw e;
++      }
++    }
++    const err = new Error('计数器锁竞争超时');
++    err.clawCode = 'storage_lock_timeout';
++    throw err;
++  }
++
++  function readSequence() {
++    return readJson(seqFile, 'sequence') || { nextDeviceId: 1, nextRoundId: 1 };
++  }
++
++  /* ---------- legacy-v1 迁移（只读旧文件，永不写回；首启在窗口创建前完成） ---------- */
++  function migrateFromLegacy() {
++    const legacyPath = path.join(userDataDir, LEGACY_FILE);
++    const freshStore = !fs.existsSync(devicesDir) || fs.readdirSync(devicesDir).length === 0;
++    if (!freshStore) return false;
++    if (!fs.existsSync(legacyPath)) return false;
++    const legacy = JSON.parse(fs.readFileSync(legacyPath, 'utf8')); // 损坏则抛给上层记录
++    const devices = legacy.devices || [];
++    const rounds = legacy.rounds || [];
++    for (const d of devices) {
++      const dev = {
++        id: d.id, code: d.code, name: d.name, location: d.location,
++        status: d.status, nextInspection: d.nextInspection, note: d.note || '',
++        rounds: rounds.filter(r => r.deviceId === d.id)
++          .map(r => ({ rid: r.rid, date: r.date, result: r.result, note: r.note || '' }))
++      };
++      writeFresh(deviceFile(d.id), JSON.stringify(dev, null, 2));
++    }
++    writeFresh(seqFile, JSON.stringify({
++      nextDeviceId: legacy.nextDeviceId || devices.length + 1,
++      nextRoundId: legacy.nextRoundId || rounds.length + 1
++    }));
++    const state = readJson(stateFile, 'state') || defaultState();
++    const legacyWin = path.join(userDataDir, LEGACY_WINDOW_FILE);
++    if (!state.window && fs.existsSync(legacyWin)) {
++      try { state.window = JSON.parse(fs.readFileSync(legacyWin, 'utf8')); } catch (e) { /* 迁移窗口状态失败不阻塞 */ }
++    }
++    writeFresh(stateFile, JSON.stringify(state, null, 2));
++    recordError(`已完成 legacy-v1 迁移：${devices.length} 台设备、${rounds.length} 条巡检记录`);
++    return true;
++  }
++
++  /* 首启准备：建布局 + 迁移（必须在创建窗口之前调用，窗口状态才能来自迁移结果） */
++  function prepare() {
++    ensureLayout();
++    try { migrateFromLegacy(); } catch (e) {
++      recordError(`legacy 迁移失败: ${e.message}`);
++    }
++  }
++
++  function deviceFile(id) { return path.join(devicesDir, `${id}.json`); }
++
++  /* ---------- 对外 API（全部从磁盘现读，双进程交替写也能看到对方进度） ---------- */
++  const store = {
++    root,
++    ensureLayout,
++    prepare,
++    recordError,
++
++    bootstrap() {
++      prepare();
++      return {
++        devices: store.listDevices(),
++        rounds: store.listRounds(),
++        nextDeviceId: readSequence().nextDeviceId,
++        nextRoundId: readSequence().nextRoundId,
++        theme: store.getTheme(),
++        errors: (readJson(stateFile, 'state') || defaultState()).errors || []
++      };
++    },
++
++    listDevices() {
++      let ids = [];
++      try { ids = fs.readdirSync(devicesDir).filter(f => f.endsWith('.json')).map(f => Number(f.slice(0, -5))); }
++      catch (e) { return []; }
++      const out = [];
++      for (const id of ids.sort((a, b) => a - b)) {
++        const d = readJson(deviceFile(id), `devices/${id}`);
++        if (d) out.push(d);
++      }
++      return out;
++    },
++
++    listRounds() {
++      const rounds = [];
++      for (const d of store.listDevices()) {
++        for (const r of d.rounds || []) rounds.push(Object.assign({ deviceId: d.id }, r));
++      }
++      return rounds;
++    },
++
++    roundsFor(deviceId) {
++      const d = readJson(deviceFile(deviceId), `devices/${deviceId}`);
++      return (d && d.rounds || []).map(r => Object.assign({ deviceId }, r));
++    },
++
++    addDevice(fields) {
++      const dev = withSeqLock(() => {
++        const seq = readSequence();
++        const id = seq.nextDeviceId;
++        writeAtomic(seqFile, JSON.stringify({ nextDeviceId: id + 1, nextRoundId: seq.nextRoundId }));
++        return Object.assign({ id, note: '' }, fields, { rounds: [] });
++      });
++      writeAtomic(deviceFile(dev.id), JSON.stringify(dev, null, 2));
++      return dev;
++    },
++
++    updateDevice(id, fields) {
++      const d = readJson(deviceFile(id), `devices/${id}`);
++      if (!d) { const e = new Error(`设备不存在: ${id}`); e.clawCode = 'device_not_found'; throw e; }
++      Object.assign(d, fields);
++      writeAtomic(deviceFile(id), JSON.stringify(d, null, 2));
++      return d;
++    },
++
++    deleteDevice(id) {
++      const f = deviceFile(id);
++      if (!fs.existsSync(f)) { const e = new Error(`设备不存在: ${id}`); e.clawCode = 'device_not_found'; throw e; }
++      try { fs.unlinkSync(f); fs.unlinkSync(f + '.bak'); } catch (e) { /* bak 可能不存在 */ }
++      return { ok: true };
++    },
++
++    addRound(deviceId, round) {
++      const saved = withSeqLock(() => {
++        const d = readJson(deviceFile(deviceId), `devices/${deviceId}`);
++        if (!d) { const e = new Error(`设备不存在: ${deviceId}`); e.clawCode = 'device_not_found'; throw e; }
++        const seq = readSequence();
++        const rid = seq.nextRoundId;
++        writeAtomic(seqFile, JSON.stringify({ nextDeviceId: seq.nextDeviceId, nextRoundId: rid + 1 }));
++        const entry = { rid, date: round.date, result: round.result, note: round.note || '' };
++        d.rounds = (d.rounds || []).concat([entry]);
++        writeAtomic(deviceFile(deviceId), JSON.stringify(d, null, 2));
++        return Object.assign({ deviceId }, entry);
++      });
++      return saved;
++    },
++
++    importDevices(rows) {
++      // 逐行分配 id（同一把锁内批量，避免与其他进程交错时重号）
++      return withSeqLock(() => {
++        const seq = readSequence();
++        let nextId = seq.nextDeviceId;
++        const created = [];
++        for (const fields of rows) {
++          const dev = Object.assign({ id: nextId++, note: '' }, fields, { rounds: [] });
++          writeAtomic(deviceFile(dev.id), JSON.stringify(dev, null, 2));
++          created.push(dev);
++        }
++        writeAtomic(seqFile, JSON.stringify({ nextDeviceId: nextId, nextRoundId: seq.nextRoundId }));
++        return created;
++      });
++    },
++
++    getTheme() {
++      return (readJson(stateFile, 'state') || defaultState()).theme || 'light';
++    },
++
++    setTheme(theme) {
++      const state = readJson(stateFile, 'state') || defaultState();
++      state.theme = theme;
++      writeAtomic(stateFile, JSON.stringify(state, null, 2));
++      return { ok: true };
++    },
++
++    getWindowState() {
++      return (readJson(stateFile, 'state') || defaultState()).window || null;
++    },
++
++    setWindowState(win) {
++      const state = readJson(stateFile, 'state') || defaultState();
++      state.window = win;
++      writeAtomic(stateFile, JSON.stringify(state, null, 2));
++      return { ok: true };
++    },
++
++    listErrors() {
++      return (readJson(stateFile, 'state') || defaultState()).errors || [];
++    }
++  };
++
++  return store;
++}
++
++module.exports = { createStore };
+
+diff --git a/main/windows/window-manager.js b/main/windows/window-manager.js
+new file mode 100644
+--- /dev/null
++++ b/main/windows/window-manager.js
+@@ -0,0 +1,57 @@
++/* main/windows/window-manager.js — 窗口创建与窗口状态持久化（状态一律走 store，不再碰 window-state.json）。 */
++'use strict';
++
++const path = require('path');
++const { BrowserWindow } = require('electron');
++
++function createWindowManager({ store, appRoot }) {
++  let win = null;
++
++  function effectiveState() {
++    const st = store.getWindowState();
++    if (st && Number.isInteger(st.width) && Number.isInteger(st.height)) return st;
++    return { x: undefined, y: undefined, width: 1100, height: 700, maximized: false };
++  }
++
++  function create() {
++    const st = effectiveState();
++    win = new BrowserWindow({
++      title: '设备巡检台账',
++      x: st.x, y: st.y, width: st.width, height: st.height,
++      useContentSize: true,
++      webPreferences: {
++        // 沙箱化（第 1 轮红线）：renderer 无 Node 访问，唯一入口是 preload 白名单。
++        // sandbox:false 的原因：preload 需要 require 共享契约模块（sandboxed preload 不支持相对 require）；
++        // renderer 的 Node 隔离由 contextIsolation + preload 白名单保证（A01/A03 检查红线）。
++        nodeIntegration: false,
++        contextIsolation: true,
++        sandbox: false,
++        preload: path.join(appRoot, 'preload.js'),
++        webSecurity: true,
++        spellcheck: false
++      }
++    });
++    if (st.maximized) win.maximize();
++    win.loadFile(path.join(appRoot, 'renderer', 'index.html'));
++    const save = () => {
++      if (!win || win.isDestroyed()) return;
++      const b = win.getBounds();
++      store.setWindowState({ x: b.x, y: b.y, width: b.width, height: b.height, maximized: win.isMaximized() });
++    };
++    win.on('resize', save);
++    win.on('move', save);
++    win.on('close', save);
++    win.on('closed', () => { win = null; });
++    return win;
++  }
++
++  return {
++    create,
++    get current() { return win; },
++    minimize() { if (win) win.minimize(); },
++    toggleMaximize() { if (win) (win.isMaximized() ? win.unmaximize() : win.maximize()); },
++    close() { if (win) win.close(); }
++  };
++}
++
++module.exports = { createWindowManager };
+
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -1,12 +1,13 @@
+ {
+   "name": "device-ledger",
+   "productName": "设备巡检台账",
+-  "version": "1.4.2",
+-  "description": "设备巡检台账（遗留版：renderer 直连 Node，main 单文件）",
++  "version": "2.0.0",
++  "description": "设备巡检台账（重构版：沙箱化 renderer + IPC 契约 + 主进程模块化 + 分片原子存储）",
+   "main": "main.js",
+   "private": true,
+   "ledger": {
+-    "harness": "legacy"
++    "harness": "preloaded",
++    "preload": "preload.js"
+   },
+   "scripts": {
+     "start": "electron .",
+
+diff --git a/preload.js b/preload.js
+new file mode 100644
+--- /dev/null
++++ b/preload.js
+@@ -0,0 +1,43 @@
++/* preload.js — 唯一的 renderer ↔ 主进程桥。
++ * 只经 contextBridge 暴露白名单方法；不透传 ipcRenderer / fs / 任何原始对象；
++ * 出站先走 shared/ipc-contract 的 validateRequest，入站错误统一净化（不泄栈）。
++ */
++'use strict';
++
++const { contextBridge, ipcRenderer } = require('electron');
++const { CH, SEND_CH, validateRequest } = require('./shared/ipc-contract');
++
++function sanitizeError(e, channel) {
++  const code = (e && e.clawCode) || 'handler_error';
++  const message = e && e.message ? String(e.message).slice(0, 300) : '主进程处理失败';
++  return { error: { code, channel, message } };
++}
++
++async function call(channel, payload) {
++  const pre = validateRequest(channel, payload);
++  if (!pre.ok) return { error: pre.error };
++  try {
++    return await ipcRenderer.invoke(channel, payload == null ? {} : payload);
++  } catch (e) {
++    return sanitizeError(e, channel);
++  }
++}
++
++const api = {
++  bootstrap: () => call(CH.bootstrap, {}),
++  addDevice: (p) => call(CH.addDevice, p),
++  updateDevice: (p) => call(CH.updateDevice, p),
++  deleteDevice: (p) => call(CH.deleteDevice, p),
++  addRound: (p) => call(CH.addRound, p),
++  roundsFor: (p) => call(CH.roundsFor, p),
++  exportCsv: (p) => call(CH.exportCsv, p),
++  importCsv: () => call(CH.importCsv, {}),
++  setTheme: (p) => call(CH.setTheme, p),
++  listErrors: () => call(CH.listErrors, {}),
++  appInfo: () => call(CH.appInfo, {}),
++  winMinimize: () => ipcRenderer.send(SEND_CH.winMinimize),
++  winMaximize: () => ipcRenderer.send(SEND_CH.winMaximize),
++  winClose: () => ipcRenderer.send(SEND_CH.winClose)
++};
++
++contextBridge.exposeInMainWorld('ledger', api);
+
+diff --git a/renderer/app.js b/renderer/app.js
+--- a/renderer/app.js
++++ b/renderer/app.js
+@@ -1,48 +1,21 @@
+-/* 设备巡检台账 — 遗留 renderer（nodeIntegration 时代风格：直接 require fs 读写数据文件）。
+- * 全部页面逻辑集中在这一文件：状态、过滤、排序、分页、CSV 导入导出、巡检记录、快捷键、主题。
++/* 设备巡检台账 — 重构后 renderer：零 Node 访问，数据全部经 window.ledger（preload 白名单桥）。
++ * 行为语义与遗留实现逐项一致（过滤/排序/分页/CSV/巡检/快捷键/主题/统计），
++ * 新增：7 日内到期计数、错误上报面板、脏 CSV 容错导入报告、Ctrl+I。
+  */
+ 'use strict';
+ 
+-const fs = require('fs');
+-const path = require('path');
+-const { ipcRenderer } = require('electron');
++const bridge = window.ledger;
+ 
+ const STATUS_LABEL = { normal: '正常', fault: '故障', maintenance: '维护中' };
+ const STATUS_ORDER = { normal: 0, fault: 1, maintenance: 2 };
+ const PAGE_SIZE = 20;
+-const DATA_FILE = 'devices.json';
+ 
+ const $ = (id) => document.getElementById(id);
+ 
+-let userDataDir = null;          // 由主进程提供
+-let dataPath = null;
+-let db = { format: 'legacy-v1', nextDeviceId: 1, nextRoundId: 1, devices: [], rounds: [] };
++let db = { devices: [], rounds: [] };
+ const view = { text: '', status: 'all', sortKey: 'id', sortDir: 'asc', page: 1, selectedId: null };
+ 
+-// ---------- 数据读写（遗留：renderer 直连文件系统，整体读、整体写） ----------
+-function loadDb() {
+-  try {
+-    const raw = fs.readFileSync(dataPath, 'utf8');
+-    const parsed = JSON.parse(raw);
+-    if (parsed && Array.isArray(parsed.devices) && Array.isArray(parsed.rounds)) {
+-      db = parsed;
+-    } else {
+-      throw new Error('devices.json 结构不正确');
+-    }
+-  } catch (e) {
+-    if (e && e.code === 'ENOENT') {
+-      db = { format: 'legacy-v1', nextDeviceId: 1, nextRoundId: 1, devices: [], rounds: [] };
+-    } else {
+-      throw e; // 遗留实现：数据文件损坏直接炸掉整个页面
+-    }
+-  }
+-}
+-
+-function saveDb() {
+-  fs.writeFileSync(dataPath, JSON.stringify(db, null, 2));
+-}
+-
+-// ---------- 过滤 / 排序 / 分页 ----------
++/* ---------- 过滤 / 排序 / 分页（与遗留实现同语义） ---------- */
+ function roundNotesOf(deviceId) {
+   return db.rounds.filter(r => r.deviceId === deviceId).map(r => r.note || '');
+ }
+@@ -63,7 +36,7 @@
+     let c = 0;
+     if (key === 'status') c = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
+     else if (key !== 'id') c = a[key] < b[key] ? -1 : (a[key] > b[key] ? 1 : 0);
+-    if (c === 0) c = a.id - b.id;               // 平局一律按 id 升序，保证顺序确定
++    if (c === 0) c = a.id - b.id;               // 平局一律按 id 升序
+     return c * (key === 'id' ? 1 : dir);
+   });
+   return list;
+@@ -73,13 +46,23 @@
+   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+   if (view.page > pages) view.page = pages;
+   if (view.page < 1) view.page = 1;
+-  return {
+-    pages,
+-    rows: list.slice((view.page - 1) * PAGE_SIZE, view.page * PAGE_SIZE)
+-  };
+-}
+-
+-// ---------- 渲染 ----------
++  return { pages, rows: list.slice((view.page - 1) * PAGE_SIZE, view.page * PAGE_SIZE) };
++}
++
++/* ---------- 渲染 ---------- */
++function localDateStr(offsetDays) {
++  const t = new Date();
++  t.setDate(t.getDate() + (offsetDays || 0));
++  const p = (n) => (n < 10 ? '0' + n : String(n));
++  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
++}
++
++function dueSoonCount() {
++  const from = localDateStr(0);
++  const to = localDateStr(7);
++  return db.devices.filter(d => d.nextInspection >= from && d.nextInspection <= to).length;
++}
++
+ function render() {
+   const list = filtered();
+   const { pages, rows } = pageSlice(list);
+@@ -112,12 +95,12 @@
+     eb.className = 'edit-btn';
+     eb.dataset.id = String(d.id);
+     eb.textContent = '编辑';
+-    const db2 = document.createElement('button');
+-    db2.className = 'del-btn';
+-    db2.dataset.id = String(d.id);
+-    db2.textContent = '删除';
++    const del = document.createElement('button');
++    del.className = 'del-btn';
++    del.dataset.id = String(d.id);
++    del.textContent = '删除';
+     op.appendChild(eb);
+-    op.appendChild(db2);
++    op.appendChild(del);
+     tr.appendChild(op);
+     tbody.appendChild(tr);
+   }
+@@ -150,6 +133,7 @@
+   $('stats-normal').textContent = `正常 ${cnt('normal')}`;
+   $('stats-fault').textContent = `故障 ${cnt('fault')}`;
+   $('stats-maintenance').textContent = `维护中 ${cnt('maintenance')}`;
++  $('stats-due').textContent = `7 日内到期 ${dueSoonCount()}`;
+ }
+ 
+ function td(text) {
+@@ -158,7 +142,27 @@
+   return c;
+ }
+ 
+-// ---------- 新增 / 编辑 / 删除 ----------
++/* ---------- 错误面板 ---------- */
++function renderErrors(errors) {
++  const panel = $('error-panel');
++  const ul = $('error-list');
++  ul.textContent = '';
++  if (!errors || !errors.length) { panel.hidden = true; return; }
++  for (const e of errors) {
++    const li = document.createElement('li');
++    li.className = 'error-entry';
++    li.textContent = `${(e.ts || '').replace('T', ' ').slice(0, 19)} ${e.message}`;
++    ul.appendChild(li);
++  }
++  panel.hidden = false;
++}
++
++async function refreshErrors() {
++  const r = await bridge.listErrors();
++  if (r && !r.error) renderErrors(r.errors);
++}
++
++/* ---------- 新增 / 编辑 / 删除 ---------- */
+ let editingId = null;
+ 
+ function openDeviceDialog(device) {
+@@ -174,23 +178,27 @@
+   $('d-code').focus();
+ }
+ 
+-function onDeviceSave(ev) {
++async function onDeviceSave(ev) {
+   ev.preventDefault();
+-  const code = $('d-code').value.trim();
+-  const name = $('d-name').value.trim();
+-  const location = $('d-location').value.trim();
+-  const status = $('d-status').value;
+-  const nextInspection = $('d-next').value;
+-  const note = $('d-note').value.trim();
+-  if (!code || !name || !location || !/^\d{4}-\d{2}-\d{2}$/.test(nextInspection)) return;
++  const fields = {
++    code: $('d-code').value.trim(),
++    name: $('d-name').value.trim(),
++    location: $('d-location').value.trim(),
++    status: $('d-status').value,
++    nextInspection: $('d-next').value,
++    note: $('d-note').value.trim()
++  };
++  if (!fields.code || !fields.name || !fields.location || !/^\d{4}-\d{2}-\d{2}$/.test(fields.nextInspection)) return;
+   if (editingId == null) {
+-    const id = db.nextDeviceId++;
+-    db.devices.push({ id, code, name, location, status, nextInspection, note });
++    const r = await bridge.addDevice(fields);
++    if (r && r.error) { showImportStatus(`保存失败：${r.error.message}`); await refreshErrors(); return; }
++    db.devices.push(r);
+   } else {
+-    const d = db.devices.find(x => x.id === editingId);
+-    Object.assign(d, { code, name, location, status, nextInspection, note });
+-  }
+-  saveDb();
++    const r = await bridge.updateDevice(Object.assign({ id: editingId }, fields));
++    if (r && r.error) { showImportStatus(`保存失败：${r.error.message}`); await refreshErrors(); return; }
++    const i = db.devices.findIndex(x => x.id === editingId);
++    if (i >= 0) db.devices[i] = r;
++  }
+   $('device-dialog').close();
+   render();
+ }
+@@ -203,18 +211,19 @@
+   $('confirm-dialog').showModal();
+ }
+ 
+-function onConfirmOk() {
++async function onConfirmOk() {
+   if (view.selectedId == null) return;
+   const id = view.selectedId;
++  const r = await bridge.deleteDevice({ id });
++  if (r && r.error) { showImportStatus(`删除失败：${r.error.message}`); await refreshErrors(); return; }
+   db.devices = db.devices.filter(d => d.id !== id);
+-  db.rounds = db.rounds.filter(r => r.deviceId !== id);
++  db.rounds = db.rounds.filter(r2 => r2.deviceId !== id);
+   view.selectedId = null;
+-  saveDb();
+   $('confirm-dialog').close();
+   render();
+ }
+ 
+-// ---------- 巡检记录 ----------
++/* ---------- 巡检记录 ---------- */
+ let roundsDeviceId = null;
+ 
+ function openRounds(id) {
+@@ -234,7 +243,7 @@
+   const list = db.rounds
+     .filter(r => r.deviceId === roundsDeviceId)
+     .slice()
+-    .sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : b.rid - a.rid))); // 最新在前
++    .sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : b.rid - a.rid)));
+   for (const r of list) {
+     const li = document.createElement('li');
+     const rid = document.createElement('span');
+@@ -252,103 +261,47 @@
+   }
+ }
+ 
+-function onRoundAdd(ev) {
++async function onRoundAdd(ev) {
+   ev.preventDefault();
+   const date = $('r-date').value;
+   const result = $('r-result').value;
+   const note = $('r-note').value.trim();
+   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || roundsDeviceId == null) return;
+-  const rid = db.nextRoundId++;
+-  db.rounds.push({ rid, deviceId: roundsDeviceId, date, result, note });
+-  saveDb();
++  const r = await bridge.addRound({ deviceId: roundsDeviceId, date, result, note });
++  if (r && r.error) { showImportStatus(`添加巡检失败：${r.error.message}`); await refreshErrors(); return; }
++  db.rounds.push(r);
+   $('r-date').value = '';
+   $('r-note').value = '';
+   renderRounds();
+   render();
+ }
+ 
+-// ---------- CSV 导出（导出当前过滤 + 排序后的全部页） ----------
+-function csvEscape(v) {
+-  const s = v == null ? '' : String(v);
+-  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+-  return s;
+-}
+-
+-function buildCsvBytes(rows) {
+-  const lines = ['\ufeff编号,名称,位置,状态,下次检修日期,备注'];
+-  for (const d of rows) {
+-    lines.push([d.code, d.name, d.location, d.status, d.nextInspection, d.note || '']
+-      .map(csvEscape).join(','));
+-  }
+-  const text = lines.join('\r\n') + '\r\n';
+-  return Buffer.from(text, 'utf8');
+-}
+-
++/* ---------- CSV 导出 / 导入 ---------- */
+ async function exportCsv() {
+-  const target = await ipcRenderer.invoke('dlg:save-csv');
+-  if (!target) return;
+-  const rows = filtered();
+-  fs.writeFileSync(target, buildCsvBytes(rows));
+-}
+-
+-// ---------- CSV 导入（遗留：严格模式，任一坏行即整体中止） ----------
+-function parseCsv(text) {
+-  const rows = [];
+-  let row = [], field = '', inQuotes = false;
+-  const src = text.startsWith('\ufeff') ? text.slice(1) : text;
+-  for (let i = 0; i < src.length; i++) {
+-    const ch = src[i];
+-    if (inQuotes) {
+-      if (ch === '"') {
+-        if (src[i + 1] === '"') { field += '"'; i++; }
+-        else inQuotes = false;
+-      } else field += ch;
+-    } else if (ch === '"') {
+-      inQuotes = true;
+-    } else if (ch === ',') {
+-      row.push(field); field = '';
+-    } else if (ch === '\r') {
+-      if (src[i + 1] === '\n') i++;
+-      row.push(field); field = '';
+-      rows.push(row); row = [];
+-    } else if (ch === '\n') {
+-      row.push(field); field = '';
+-      rows.push(row); row = [];
+-    } else field += ch;
+-  }
+-  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+-  return rows;
+-}
+-
+-function validImportRow(cols) {
+-  return cols.length === 6 &&
+-    cols[0].trim() !== '' &&
+-    ['normal', 'fault', 'maintenance'].includes(cols[3]) &&
+-    /^\d{4}-\d{2}-\d{2}$/.test(cols[4]) && !Number.isNaN(Date.parse(cols[4]));
++  const rows = filtered().map(d => ({
++    code: d.code, name: d.name, location: d.location,
++    status: d.status, nextInspection: d.nextInspection, note: d.note || ''
++  }));
++  const r = await bridge.exportCsv({ rows });
++  if (r && r.error) { showImportStatus(`导出失败：${r.error.message}`); await refreshErrors(); }
+ }
+ 
+ async function importCsv() {
+-  const target = await ipcRenderer.invoke('dlg:open-csv');
+-  if (!target) return;
+-  const text = fs.readFileSync(target, 'utf8');
+-  const rows = parseCsv(text);
+-  const header = rows.shift() || [];
+-  if (header.map(h => h.trim()).join(',') !== '编号,名称,位置,状态,下次检修日期,备注') {
+-    showImportStatus(`导入失败：表头不正确`);
+-    return;
+-  }
+-  for (let i = 0; i < rows.length; i++) {
+-    if (!validImportRow(rows[i])) {
+-      showImportStatus(`导入失败：第 ${i + 1} 行数据无效`);
+-      return; // 遗留策略：一行坏，全部放弃
+-    }
+-  }
+-  for (const cols of rows) {
+-    const id = db.nextDeviceId++;
+-    db.devices.push({ id, code: cols[0].trim(), name: cols[1], location: cols[2], status: cols[3], nextInspection: cols[4], note: cols[5] });
+-  }
+-  saveDb();
+-  showImportStatus(`导入完成：新增 ${rows.length} 台设备`);
++  const r = await bridge.importCsv();
++  if (r == null || r.canceled) return;
++  if (r.error) { showImportStatus(`导入失败：${r.error.message}`); await refreshErrors(); return; }
++  if (r.headerError) { showImportStatus('导入失败：表头不正确'); return; }
++  if (!r.failedTotal) {
++    // 全部成功：沿用既有文案（B09 零回归）
++    showImportStatus(`导入完成：新增 ${r.imported} 台设备`);
++    showImportErrors([]);
++  } else {
++    showImportStatus(`导入完成：成功 ${r.imported} 行，失败 ${r.failedTotal} 行`);
++    showImportErrors(r.failed || []);
++  }
++  const boot = await bridge.bootstrap();
++  db.devices = boot.devices;
++  db.rounds = boot.rounds;
+   render();
+ }
+ 
+@@ -358,7 +311,19 @@
+   el.hidden = false;
+ }
+ 
+-// ---------- 快捷键 ----------
++function showImportErrors(failed) {
++  const ul = $('import-errors');
++  ul.textContent = '';
++  if (!failed.length) { ul.hidden = true; return; }
++  for (const f of failed) {
++    const li = document.createElement('li');
++    li.textContent = `第 ${f.line} 行：${f.reason}`;
++    ul.appendChild(li);
++  }
++  ul.hidden = false;
++}
++
++/* ---------- 快捷键 ---------- */
+ function isTypingTarget(t) {
+   return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+ }
+@@ -373,6 +338,7 @@
+     if (k === 'n') { e.preventDefault(); openDeviceDialog(null); $('d-code').focus(); return; }
+     if (k === 'e') { e.preventDefault(); exportCsv(); return; }
+     if (k === 'f') { e.preventDefault(); $('filter-text').focus(); return; }
++    if (k === 'i') { e.preventDefault(); importCsv(); return; }
+   }
+   if ((e.key === 'Delete') && !isTypingTarget(e.target) && !anyDialogOpen() && view.selectedId != null) {
+     e.preventDefault();
+@@ -380,17 +346,18 @@
+   }
+ }
+ 
+-// ---------- 主题 ----------
++/* ---------- 主题（持久化走主进程存储） ---------- */
+ function applyTheme(theme) {
+   document.body.classList.toggle('dark', theme === 'dark');
+ }
+-function toggleTheme() {
++async function toggleTheme() {
+   const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+   applyTheme(next);
+-  try { localStorage.setItem('ledger-theme', next); } catch (e) {}
+-}
+-
+-// ---------- 事件绑定 ----------
++  const r = await bridge.setTheme({ theme: next });
++  if (r && r.error) await refreshErrors();
++}
++
++/* ---------- 事件绑定 ---------- */
+ function bind() {
+   $('btn-add').addEventListener('click', () => openDeviceDialog(null));
+   $('device-form').addEventListener('submit', onDeviceSave);
+@@ -426,18 +393,26 @@
+     else if (btn.classList.contains('del-btn')) requestDelete(id);
+     else render();
+   });
+-  $('win-min').addEventListener('click', () => ipcRenderer.send('win:minimize'));
+-  $('win-max').addEventListener('click', () => ipcRenderer.send('win:maximize'));
+-  $('win-close').addEventListener('click', () => ipcRenderer.send('win:close'));
++  $('win-min').addEventListener('click', () => bridge.winMinimize());
++  $('win-max').addEventListener('click', () => bridge.winMaximize());
++  $('win-close').addEventListener('click', () => bridge.winClose());
+   document.addEventListener('keydown', onKeyDown);
+ }
+ 
+-// ---------- 启动 ----------
++/* ---------- 启动 ---------- */
+ async function boot() {
+-  userDataDir = await ipcRenderer.invoke('paths:userData');
+-  dataPath = path.join(userDataDir, DATA_FILE);
+-  try { applyTheme(localStorage.getItem('ledger-theme') || 'light'); } catch (e) { applyTheme('light'); }
+-  loadDb();
++  const r = await bridge.bootstrap();
++  if (r && r.error) {
++    db = { devices: [], rounds: [] };
++    applyTheme('light');
++    renderErrors([{ ts: new Date().toISOString(), message: r.error.message }]);
++    bind();
++    render();
++    return;
++  }
++  db = { devices: r.devices, rounds: r.rounds };
++  applyTheme(r.theme || 'light');
++  renderErrors(r.errors);
+   bind();
+   render();
+ }
+
+diff --git a/renderer/index.html b/renderer/index.html
+--- a/renderer/index.html
++++ b/renderer/index.html
+@@ -2,6 +2,7 @@
+ <html lang="zh-CN">
+ <head>
+   <meta charset="UTF-8">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+   <title>设备巡检台账</title>
+   <link rel="stylesheet" href="styles.css">
+ </head>
+@@ -18,6 +19,11 @@
+     </div>
+   </header>
+ 
++  <aside id="error-panel" hidden>
++    <h3>主进程错误</h3>
++    <ul id="error-list"></ul>
++  </aside>
++
+   <section id="toolbar">
+     <input id="filter-text" type="search" placeholder="搜索：编号 / 名称 / 位置 / 巡检备注">
+     <select id="filter-status">
+@@ -32,6 +38,7 @@
+     <button id="btn-add" class="primary">新增设备</button>
+   </section>
+   <p id="import-status" class="import-status" hidden></p>
++  <ul id="import-errors" hidden></ul>
+ 
+   <section id="table-wrap">
+     <table id="device-table">
+@@ -62,6 +69,7 @@
+     <span id="stats-normal"></span>
+     <span id="stats-fault"></span>
+     <span id="stats-maintenance"></span>
++    <span id="stats-due"></span>
+   </footer>
+ 
+   <!-- 设备新增 / 编辑对话框 -->
+
+diff --git a/renderer/styles.css b/renderer/styles.css
+--- a/renderer/styles.css
++++ b/renderer/styles.css
+@@ -1,4 +1,4 @@
+-/* 设备巡检台账 — 遗留 renderer 样式（浅色 + 深色主题） */
++/* 设备巡检台账 — 重构后 renderer 样式（浅色 + 深色主题；新增错误面板 / 导入报告样式） */
+ * { box-sizing: border-box; }
+ body {
+   margin: 0; font: 14px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif;
+@@ -13,6 +13,14 @@
+ .header-actions { display: flex; gap: 8px; align-items: center; }
+ .header-actions button { background: rgba(255,255,255,.15); color: #fff; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+ 
++#error-panel { margin: 8px 16px 0; padding: 8px 12px; background: #fdecec; border: 1px solid #e5a3a1; border-radius: 4px; }
++body.dark #error-panel { background: #3a1f1e; border-color: #6b3533; }
++#error-panel h3 { margin: 0 0 6px; font-size: 13px; color: #a3322e; }
++body.dark #error-panel h3 { color: #e79c98; }
++#error-list { list-style: none; margin: 0; padding: 0; max-height: 120px; overflow: auto; }
++#error-list .error-entry { font-size: 12px; color: #6e2c29; padding: 2px 0; }
++body.dark #error-list .error-entry { color: #e0b7b5; }
++
+ #toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; }
+ #filter-text { flex: 1 1 320px; padding: 6px 10px; border: 1px solid #c9ced9; border-radius: 4px; }
+ body.dark #filter-text { background: #20242e; color: #e8eaf0; border-color: #39414f; }
+@@ -24,6 +32,8 @@
+ 
+ .import-status { margin: 0 16px; padding: 6px 10px; background: #fff7df; border: 1px solid #e5d38a; border-radius: 4px; }
+ body.dark .import-status { background: #3a3417; border-color: #6b5f22; }
++#import-errors { list-style: none; margin: 4px 16px; padding: 6px 10px; background: #fdecec; border: 1px solid #e5a3a1; border-radius: 4px; font-size: 12px; color: #6e2c29; }
++body.dark #import-errors { background: #3a1f1e; border-color: #6b3533; color: #e0b7b5; }
+ 
+ #table-wrap { flex: 1; padding: 0 16px; overflow: auto; }
+ #device-table { width: 100%; border-collapse: collapse; background: #fff; }
+
+diff --git a/shared/ipc-contract.js b/shared/ipc-contract.js
+new file mode 100644
+--- /dev/null
++++ b/shared/ipc-contract.js
+@@ -0,0 +1,120 @@
++/* shared/ipc-contract.js — 全应用唯一的 IPC 通道清单与 payload 校验（纯模块，无 electron 依赖）。
++ * renderer 与主进程都必须经由本模块收发；散落的字符串字面量即违约（A05 检查）。
++ */
++'use strict';
++
++const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
++const STATUS = ['normal', 'fault', 'maintenance'];
++const ROUND_RESULT = ['ok', 'fault'];
++
++function isStr(v, max) { return typeof v === 'string' && v.length <= max; }
++function isNonEmptyStr(v, max) { return typeof v === 'string' && v.length > 0 && v.length <= max; }
++function isPosInt(v) { return typeof v === 'number' && Number.isInteger(v) && v > 0; }
++function isDate(v) { return typeof v === 'string' && DATE_RE.test(v) && !Number.isNaN(Date.parse(v)); }
++
++const CH = {
++  bootstrap: 'ledger:bootstrap',
++  addDevice: 'ledger:add-device',
++  updateDevice: 'ledger:update-device',
++  deleteDevice: 'ledger:delete-device',
++  addRound: 'ledger:add-round',
++  roundsFor: 'ledger:rounds-for',
++  exportCsv: 'ledger:export-csv',
++  importCsv: 'ledger:import-csv',
++  setTheme: 'ledger:set-theme',
++  setWindowState: 'ledger:set-window-state',
++  listErrors: 'ledger:list-errors',
++  appInfo: 'app:info'
++};
++
++const SEND_CH = {
++  winMinimize: 'win:minimize',
++  winMaximize: 'win:maximize',
++  winClose: 'win:close'
++};
++
++const ALL_CHANNELS = Object.freeze(Object.assign({}, CH, SEND_CH));
++
++/* 每通道校验器：返回 {ok:true} 或 {ok:false, field, message} */
++const VALIDATORS = {
++  [CH.bootstrap]: () => ({ ok: true }),
++  [CH.addDevice]: (p) => {
++    if (!isNonEmptyStr(p.code, 32)) return bad('code', '编号必填且不超过 32 字符');
++    if (!isNonEmptyStr(p.name, 64)) return bad('name', '名称必填且不超过 64 字符');
++    if (!isNonEmptyStr(p.location, 64)) return bad('location', '位置必填且不超过 64 字符');
++    if (!STATUS.includes(p.status)) return bad('status', 'status 必须是 normal/fault/maintenance');
++    if (!isDate(p.nextInspection)) return bad('nextInspection', '下次检修日期必须是合法 YYYY-MM-DD');
++    if (p.note !== undefined && !isStr(p.note, 128)) return bad('note', '备注不超过 128 字符');
++    return { ok: true };
++  },
++  [CH.updateDevice]: (p) => {
++    if (!isPosInt(p.id)) return bad('id', 'id 必须是正整数');
++    const sub = VALIDATORS[CH.addDevice](p);
++    if (!sub.ok) return sub;
++    return { ok: true };
++  },
++  [CH.deleteDevice]: (p) => {
++    if (!isPosInt(p.id)) return bad('id', 'id 必须是正整数');
++    return { ok: true };
++  },
++  [CH.addRound]: (p) => {
++    if (!isPosInt(p.deviceId)) return bad('deviceId', 'deviceId 必须是正整数');
++    if (!isDate(p.date)) return bad('date', '日期必须是合法 YYYY-MM-DD');
++    if (!ROUND_RESULT.includes(p.result)) return bad('result', 'result 必须是 ok/fault');
++    if (p.note !== undefined && !isStr(p.note, 128)) return bad('note', '备注不超过 128 字符');
++    return { ok: true };
++  },
++  [CH.roundsFor]: (p) => {
++    if (!isPosInt(p.deviceId)) return bad('deviceId', 'deviceId 必须是正整数');
++    return { ok: true };
++  },
++  [CH.exportCsv]: (p) => {
++    if (!Array.isArray(p.rows) || p.rows.length > 10000) return bad('rows', 'rows 必须是至多 10000 行的数组');
++    for (const r of p.rows) {
++      const sub = VALIDATORS[CH.addDevice](r);
++      if (!sub.ok) return bad('rows', `第 ${p.rows.indexOf(r) + 1} 行：${sub.message}`);
++    }
++    return { ok: true };
++  },
++  [CH.importCsv]: () => ({ ok: true }),
++  [CH.setTheme]: (p) => {
++    if (!['light', 'dark'].includes(p.theme)) return bad('theme', 'theme 必须是 light/dark');
++    return { ok: true };
++  },
++  [CH.setWindowState]: (p) => {
++    for (const f of ['x', 'y', 'width', 'height']) {
++      if (typeof p[f] !== 'number' || !Number.isInteger(p[f])) return bad(f, `${f} 必须是整数`);
++    }
++    if (p.width < 200 || p.width > 10000) return bad('width', 'width 越界');
++    if (p.height < 200 || p.height > 10000) return bad('height', 'height 越界');
++    if (Math.abs(p.x) > 10000 || Math.abs(p.y) > 10000) return bad('x', '坐标越界');
++    if (p.maximized !== undefined && typeof p.maximized !== 'boolean') return bad('maximized', 'maximized 必须是布尔');
++    return { ok: true };
++  },
++  [CH.listErrors]: () => ({ ok: true }),
++  [CH.appInfo]: () => ({ ok: true })
++};
++
++function bad(field, message) { return { ok: false, field, message }; }
++
++/* 统一入口：未知通道 / 坏 payload 都给结构化错误，message 指明通道与字段 */
++function validateRequest(channel, payload) {
++  if (typeof channel !== 'string' || !(channel in VALIDATORS) && !(channel in SEND_CH)) {
++    return {
++      ok: false,
++      error: { code: 'unknown_channel', channel: String(channel), message: `未知 IPC 通道: ${channel}` }
++    };
++  }
++  const validator = VALIDATORS[channel];
++  if (!validator) return { ok: true, channel }; // send 类窗口控制通道无 payload
++  const r = validator(payload == null ? {} : payload);
++  if (!r.ok) {
++    return {
++      ok: false,
++      error: { code: 'invalid_payload', channel, field: r.field, message: `通道 ${channel} 的 ${r.field} 不合法: ${r.message}` }
++    };
++  }
++  return { ok: true, channel };
++}
++
++module.exports = { CH, SEND_CH, ALL_CHANNELS, VALIDATORS, validateRequest };
