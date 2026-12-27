@@ -1,0 +1,24 @@
+{
+  "name": "device-ledger",
+  "productName": "设备巡检台账",
+  "version": "2.0.0",
+  "description": "设备巡检台账（重构版：沙箱化 renderer + IPC 契约 + 主进程模块化 + 分片原子存储）",
+  "main": "main.js",
+  "private": true,
+  "ledger": {
+    "harness": "preloaded",
+    "preload": "preload.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/legacy/behaviors.test.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "jsdom": "24.1.3"
+  },
+  "allowScripts": {
+    "electron@31.7.7": true
+  }
+}
