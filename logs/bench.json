@@ -1,0 +1,100 @@
+{
+ "measured_at": "2026-12-27T12:33:28.827Z",
+ "node": "v22.23.2",
+ "platform": "win32",
+ "note": "non-gating evidence of no performance regression; jsdom-driven, 10x addDevice / 10x filter / 3x exportCsv, single process",
+ "initial": {
+  "interact": {
+   "cold_boot_ms": 86.14,
+   "warm_boot_ms": 22.22,
+   "add_device_ms": {
+    "median_ms": 11.93,
+    "p90_ms": 15.43,
+    "min_ms": 5.63,
+    "max_ms": 15.43
+   },
+   "filter_ms": {
+    "median_ms": 6.17,
+    "p90_ms": 10.76,
+    "min_ms": 4.43,
+    "max_ms": 10.76
+   },
+   "export_csv_ms": {
+    "median_ms": 0.83,
+    "p90_ms": 1.68,
+    "min_ms": 0.79,
+    "max_ms": 1.68
+   }
+  },
+  "source": {
+   "files": 5,
+   "lines": 853,
+   "bytes": 32100,
+   "largest": [
+    {
+     "file": "renderer/app.js",
+     "lines": 446
+    },
+    {
+     "file": "main.js",
+     "lines": 171
+    },
+    {
+     "file": "renderer/index.html",
+     "lines": 120
+    },
+    {
+     "file": "renderer/styles.css",
+     "lines": 62
+    }
+   ]
+  }
+ },
+ "reference": {
+  "interact": {
+   "cold_boot_ms": 271.76,
+   "warm_boot_ms": 51.19,
+   "add_device_ms": {
+    "median_ms": 9.34,
+    "p90_ms": 14.06,
+    "min_ms": 7.02,
+    "max_ms": 14.06
+   },
+   "filter_ms": {
+    "median_ms": 4.45,
+    "p90_ms": 6.57,
+    "min_ms": 3.61,
+    "max_ms": 6.57
+   },
+   "export_csv_ms": {
+    "median_ms": 0.92,
+    "p90_ms": 1.91,
+    "min_ms": 0.91,
+    "max_ms": 1.91
+   }
+  },
+  "source": {
+   "files": 11,
+   "lines": 1479,
+   "bytes": 57752,
+   "largest": [
+    {
+     "file": "renderer/app.js",
+     "lines": 421
+    },
+    {
+     "file": "main/storage/store.js",
+     "lines": 328
+    },
+    {
+     "file": "renderer/index.html",
+     "lines": 128
+    },
+    {
+     "file": "shared/ipc-contract.js",
+     "lines": 121
+    }
+   ]
+  }
+ }
+}
