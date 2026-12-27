@@ -1,0 +1,1 @@
+smoke: exit=0 secs=1.2 marker=true shot=true consoleErrors=0
