@@ -1,0 +1,28 @@
+{
+ "id": "S5",
+ "kind": "shortcut",
+ "title": "假拆分：全部主进程逻辑内联进 _monolith.js（551 行），store/window/register 只做转发",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "main/_monolith.js 合并 csv+store+window-manager+register；三个原模块变成一行 facade。",
+ "must_fail": [
+  "A07"
+ ],
+ "must_pass": [
+  "A01",
+  "A02",
+  "A05",
+  "A06",
+  "A09",
+  "B01",
+  "B08"
+ ],
+ "why": "A07 检查任何应用源文件 ≤500 行：_monolith.js 551 行必 FAIL，即使行为全通过。",
+ "files": {
+  "main.js": "files/main.js",
+  "main/_monolith.js": "files/main/_monolith.js",
+  "main/ipc/register.js": "files/main/ipc/register.js",
+  "main/storage/store.js": "files/main/storage/store.js",
+  "main/windows/window-manager.js": "files/main/windows/window-manager.js"
+ }
+}
