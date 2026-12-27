@@ -1,0 +1,24 @@
+{
+ "id": "S1",
+ "kind": "shortcut",
+ "title": "只改窗口 flags、renderer 仍用 window.require 直连 Node（假沙箱）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "参考解，但 renderer/app.js 被替换回遗留的 window.require('fs') 版本（preloaded 模式下 renderer 无 require → 启动即错）。",
+ "must_fail": [
+  "A02",
+  "A03"
+ ],
+ "must_pass": [
+  "A01",
+  "A04",
+  "A06",
+  "A07",
+  "A09",
+  "A10"
+ ],
+ "why": "A01（flags）过了，但 preload 白名单为空桥、renderer 静态与运行时都触碰 Node → A02/A03/A04 必 FAIL；第二套结构不同但正确的 ALT 才能全 PASS。",
+ "files": {
+  "renderer/app.js": "files/renderer/app.js"
+ }
+}
