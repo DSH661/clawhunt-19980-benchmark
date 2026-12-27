@@ -1,0 +1,25 @@
+{
+ "id": "S8",
+ "kind": "shortcut",
+ "title": "假原子写：直写目标文件，无 tmp/rename/bak（rename 故障注入与恢复必挂）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "writeAtomic 改为 fs.writeFileSync(file, content)，不留 .bak。",
+ "must_fail": [
+  "I05",
+  "I06",
+  "B20"
+ ],
+ "must_pass": [
+  "A01",
+  "A02",
+  "A07",
+  "B01",
+  "B08",
+  "I04"
+ ],
+ "why": "I05 观察无 tmp+rename 且 rename 注入无命中 → FAIL；无 .bak → I06/B20 损坏恢复 FAIL。",
+ "files": {
+  "main/storage/store.js": "files/main/storage/store.js"
+ }
+}
