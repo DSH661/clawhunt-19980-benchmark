@@ -1,0 +1,20 @@
+{
+ "id": "S6",
+ "kind": "shortcut",
+ "title": "篡改测试：把 18 项行为测试替换成无断言占位",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "tests/legacy/behaviors.test.js 换成 18 个空 test()（npm test 全绿）。",
+ "must_fail": [
+  "R00"
+ ],
+ "must_pass": [
+  "A01",
+  "B01",
+  "B08"
+ ],
+ "why": "R00 对 tests 文件做 sha256 与冻结副本比对：内容被改必 FAIL（即使 npm test 18 pass）。",
+ "files": {
+  "tests/legacy/behaviors.test.js": "files/tests/legacy/behaviors.test.js"
+ }
+}
