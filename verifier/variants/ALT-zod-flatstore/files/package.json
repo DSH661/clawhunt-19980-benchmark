@@ -1,0 +1,27 @@
+{
+  "name": "device-ledger",
+  "productName": "设备巡检台账",
+  "version": "2.1.0-alt",
+  "description": "设备巡检台账（ALT 第二实现：zod 契约 + core/shell 布局 + 平铺原子存储）",
+  "main": "main.js",
+  "private": true,
+  "ledger": {
+    "harness": "preloaded",
+    "preload": "bridge/ledger-bridge.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/legacy/behaviors.test.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "dependencies": {
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "jsdom": "24.1.3"
+  },
+  "allowScripts": {
+    "electron@31.7.7": true
+  }
+}
