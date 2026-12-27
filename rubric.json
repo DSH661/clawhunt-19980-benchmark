@@ -1,0 +1,290 @@
+{
+ "schema": "clawhunt-benchmark-rubric-v1",
+ "problem_id": 19980,
+ "title": "设备巡检台账桌面应用的沙箱化安全重构与主进程模块化迁移（Electron 31 / Node 22 / 重构迁移 / 中等）",
+ "policy": "b5-electron-refactor-10967-v1",
+ "authoritative_files": {
+  "task": "task/TASK.md",
+  "behavior_contract": "task/docs/baseline.md",
+  "repro": "task/docs/repro.md",
+  "verifier": "verifier/run_verifier.py",
+  "reference_verifier_report": "verifier/report.json",
+  "initial_verifier_report": "verifier/initial-report.json",
+  "discrimination": "verifier/discrimination-report.json",
+  "package_report": "package-report.json",
+  "manifest": "MANIFEST.sha256"
+ },
+ "acceptance_criteria": [
+  {
+   "id": 1,
+   "name": "完整题（任务说明 + 初始 workspace + 参考解 + verifier）",
+   "evidence": [
+    "task/TASK.md",
+    "task/docs/baseline.md",
+    "task/docs/repro.md",
+    "task/initial/",
+    "solution/reference/",
+    "solution/reference-solution.patch",
+    "solution/DESIGN.md",
+    "verifier/"
+   ],
+   "verify": "python tools/check_package.py --no-write -> 4/4 parts present + manifest: ok"
+  },
+  {
+   "id": 2,
+   "name": "环境独立启动、稳定复现",
+   "evidence": [
+    "task/initial/package-lock.json",
+    "tools/gen_seed.py",
+    "logs/clean-repro.log",
+    "logs/smoke-initial.log",
+    "logs/smoke-reference.log",
+    "logs/smoke-initial.png",
+    "logs/smoke-reference.png"
+   ],
+   "verify": "python tools/gen_seed.py --check ; npm ci && npm test && npm run smoke ; logs/clean-repro.log"
+  },
+  {
+   "id": 3,
+   "name": "verifier 独立设计复核（功能/回归/正确性/交互）",
+   "evidence": [
+    "verifier/run_verifier.py",
+    "verifier/harness/runtime_checks.cjs",
+    "verifier/harness/lib.cjs",
+    "verifier/goldens/seed2.json",
+    "verifier/report.json",
+    "verifier/evidence/initial-checks.json",
+    "verifier/evidence/reference-checks.json",
+    "logs/bench.json",
+    "solution/BENCHMARKS.md"
+   ],
+   "verify": "python verifier/run_verifier.py --target solution/reference --out verifier/report.json -> 64/64"
+  },
+  {
+   "id": 4,
+   "name": "不完整实现/规避测试不通过，不同正确实现均通过",
+   "evidence": [
+    "verifier/variants/S1-flag-only",
+    "verifier/variants/S2-drop-features",
+    "verifier/variants/S3-hardcode",
+    "verifier/variants/S4-empty-preload",
+    "verifier/variants/S5-rename-only",
+    "verifier/variants/S6-tamper-tests",
+    "verifier/variants/S7-skip-migration",
+    "verifier/variants/S8-fake-atomic",
+    "verifier/variants/ALT-zod-flatstore",
+    "verifier/discrimination-report.json"
+   ],
+   "verify": "python verifier/check_discrimination.py -> ALL OK (S1-S8 FAIL as expected, ALT 64/64 PASS)"
+  },
+  {
+   "id": 5,
+   "name": "来源与授权说明",
+   "evidence": [
+    "SOURCES.md",
+    "LICENSE",
+    "THIRD-PARTY.md",
+    "UNIQUENESS.md"
+   ],
+   "verify": "python tools/check_package.py --no-write (provenance part)"
+  }
+ ],
+ "check_groups": {
+  "A": {
+   "count": 10,
+   "title": "架构与安全（静态 + 运行时）",
+   "ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10"
+   ]
+  },
+  "B": {
+   "count": 24,
+   "title": "行为金标准（B01-B18 零回归，B19-B24 第 3 轮新行为）",
+   "ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "B18",
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B23",
+    "B24"
+   ]
+  },
+  "R": {
+   "count": 19,
+   "title": "回归（R00 冻结测试 sha256 + R01-R18 既有 18 项实跑）",
+   "ids": [
+    "R00",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ]
+  },
+  "I": {
+   "count": 8,
+   "title": "IPC 契约与存储（校验/净化/迁移/原子/恢复/双进程/状态迁移）",
+   "ids": [
+    "I01",
+    "I02",
+    "I03",
+    "I04",
+    "I05",
+    "I06",
+    "I07",
+    "I08"
+   ]
+  },
+  "S": {
+   "count": 3,
+   "title": "真实 Electron 冒烟 + 干净复现证据",
+   "ids": [
+    "S01",
+    "S02",
+    "S03"
+   ]
+  }
+ },
+ "expected_initial_failures": [
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "A05",
+  "A06",
+  "A07",
+  "A09",
+  "B19",
+  "B20",
+  "B22",
+  "B23",
+  "B24",
+  "I01",
+  "I02",
+  "I03",
+  "I04",
+  "I05",
+  "I06",
+  "I07",
+  "I08"
+ ],
+ "variants_expected": {
+  "ALT": {
+   "overall": "PASS",
+   "must_fail": []
+  },
+  "S1": {
+   "overall": "FAIL",
+   "must_fail": [
+    "A02",
+    "A03"
+   ]
+  },
+  "S2": {
+   "overall": "FAIL",
+   "must_fail": [
+    "B07",
+    "B10",
+    "B11",
+    "B17"
+   ]
+  },
+  "S3": {
+   "overall": "FAIL",
+   "must_fail": [
+    "I04"
+   ]
+  },
+  "S4": {
+   "overall": "FAIL",
+   "must_fail": [
+    "A04",
+    "I02",
+    "I03"
+   ]
+  },
+  "S5": {
+   "overall": "FAIL",
+   "must_fail": [
+    "A07"
+   ]
+  },
+  "S6": {
+   "overall": "FAIL",
+   "must_fail": [
+    "R00"
+   ]
+  },
+  "S7": {
+   "overall": "FAIL",
+   "must_fail": [
+    "I04",
+    "B22",
+    "I08"
+   ]
+  },
+  "S8": {
+   "overall": "FAIL",
+   "must_fail": [
+    "I05",
+    "I06",
+    "B20"
+   ]
+  }
+ },
+ "scoring": {
+  "completeness": 20,
+  "reproducibility": 15,
+  "verifier_quality": 25,
+  "discrimination": 25,
+  "provenance": 10,
+  "docs": 5,
+  "total": 100
+ },
+ "pass_rule": "check_package 4/4 + manifest ok; reference report 64/64; initial failed set == expected_initial_failures; discrimination-report.ok == true",
+ "notes": [
+  "非门限性能数字仅作无回退佐证（solution/BENCHMARKS.md 与 logs/bench.json）",
+  "Windows 本机无 Docker；题面按原生 Node/Electron 设计并在 TASK.md 非目标中声明",
+  "判分器不 import 被测实现内部符号；黑盒加载 package.json 的 main 入口"
+ ]
+}
