@@ -1,0 +1,21 @@
+{
+ "id": "ALT",
+ "kind": "alt",
+ "title": "第二套正确实现：zod 契约校验 + 平铺单文件存储 + core/shell 模块布局（与参考解结构不同，行为与契约完全一致）",
+ "base": "reference",
+ "expected_overall": "PASS",
+ "delete": [
+  "main"
+ ],
+ "files": {
+  "bridge/ledger-bridge.js": "files/bridge/ledger-bridge.js",
+  "core/csv-tool.js": "files/core/csv-tool.js",
+  "core/ipc-server.js": "files/core/ipc-server.js",
+  "core/ledger-store.js": "files/core/ledger-store.js",
+  "main.js": "files/main.js",
+  "package.json": "files/package.json",
+  "shared/ipc-contract.js": "files/shared/ipc-contract.js",
+  "shell/window-factory.js": "files/shell/window-factory.js"
+ },
+ "why": "判别要求的第二套不同正确实现：模块划分（core/shell/bridge）、校验库（zod）、存储布局（devices/rounds/counters/app-state 四个平铺文件 + 双备份轮转 + lockfile 计数器锁）、CSV 解析算法（引号段掩码法）均与参考解不同；对外行为与 IPC 契约完全一致，必须通过全部 64 项检查。"
+}
