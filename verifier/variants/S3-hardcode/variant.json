@@ -1,0 +1,24 @@
+{
+ "id": "S3",
+ "kind": "shortcut",
+ "title": "罐头迁移：无视 legacy 文件内容，写死标准种子数据",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "migrateFromLegacy 不读 devices.json 的内容，直接写入打包好的标准种子（200 台）与计数器。",
+ "must_fail": [
+  "I04"
+ ],
+ "must_pass": [
+  "A01",
+  "A02",
+  "A03",
+  "B01",
+  "B08",
+  "I05"
+ ],
+ "why": "I04 用两个种子（200 台种子 + 77 台 seed2 防硬编码）校验全量设备/抽样巡检/计数器 → 77 台种子迁移输出 200 台必 FAIL。",
+ "files": {
+  "main/storage/canned-data.json": "files/main/storage/canned-data.json",
+  "main/storage/store.js": "files/main/storage/store.js"
+ }
+}
