@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>设备巡检台账</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="app-header">
+    <h1>设备巡检台账</h1>
+    <div class="header-actions">
+      <button id="theme-toggle" title="切换深浅主题">主题</button>
+      <span id="window-controls">
+        <button id="win-min" title="最小化">—</button>
+        <button id="win-max" title="最大化">□</button>
+        <button id="win-close" title="关闭">×</button>
+      </span>
+    </div>
+  </header>
+
+  <aside id="error-panel" hidden>
+    <h3>主进程错误</h3>
+    <ul id="error-list"></ul>
+  </aside>
+
+  <section id="toolbar">
+    <input id="filter-text" type="search" placeholder="搜索：编号 / 名称 / 位置 / 巡检备注">
+    <select id="filter-status">
+      <option value="all">全部状态</option>
+      <option value="normal">正常</option>
+      <option value="fault">故障</option>
+      <option value="maintenance">维护中</option>
+    </select>
+    <span class="spacer"></span>
+    <button id="btn-import">导入 CSV</button>
+    <button id="btn-export">导出 CSV</button>
+    <button id="btn-add" class="primary">新增设备</button>
+  </section>
+  <p id="import-status" class="import-status" hidden></p>
+  <ul id="import-errors" hidden></ul>
+
+  <section id="table-wrap">
+    <table id="device-table">
+      <thead>
+        <tr>
+          <th data-sort="code" class="sortable">编号</th>
+          <th data-sort="name" class="sortable">名称</th>
+          <th data-sort="location" class="sortable">位置</th>
+          <th data-sort="status" class="sortable">状态</th>
+          <th data-sort="nextInspection" class="sortable">下次检修日期</th>
+          <th>巡检记录</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="device-tbody"></tbody>
+    </table>
+    <p id="empty-state" hidden></p>
+  </section>
+
+  <nav id="pagination">
+    <button id="page-prev">上一页</button>
+    <span id="page-info">第 1 / 1 页</span>
+    <button id="page-next">下一页</button>
+  </nav>
+
+  <footer id="stats-bar">
+    <span id="stats-total"></span>
+    <span id="stats-normal"></span>
+    <span id="stats-fault"></span>
+    <span id="stats-maintenance"></span>
+    <span id="stats-due"></span>
+  </footer>
+
+  <!-- 设备新增 / 编辑对话框 -->
+  <dialog id="device-dialog">
+    <form id="device-form" method="dialog">
+      <h2 id="device-dialog-title">新增设备</h2>
+      <label>编号 <input id="d-code" required></label>
+      <label>名称 <input id="d-name" required></label>
+      <label>位置 <input id="d-location" required></label>
+      <label>状态
+        <select id="d-status">
+          <option value="normal">正常</option>
+          <option value="fault">故障</option>
+          <option value="maintenance">维护中</option>
+        </select>
+      </label>
+      <label>下次检修日期 <input id="d-next" type="date" required></label>
+      <label>备注 <input id="d-note"></label>
+      <div class="dialog-actions">
+        <button type="button" id="device-cancel">取消</button>
+        <button type="submit" id="device-save" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 巡检记录对话框 -->
+  <dialog id="rounds-dialog">
+    <h2 id="rounds-title"></h2>
+    <form id="round-form">
+      <label>日期 <input id="r-date" type="date" required></label>
+      <label>结果
+        <select id="r-result">
+          <option value="ok">正常</option>
+          <option value="fault">故障</option>
+        </select>
+      </label>
+      <label>备注 <input id="r-note"></label>
+      <button type="submit" id="round-add" class="primary">添加巡检记录</button>
+    </form>
+    <ul id="rounds-list"></ul>
+    <div class="dialog-actions"><button id="rounds-close">关闭</button></div>
+  </dialog>
+
+  <!-- 删除确认对话框 -->
+  <dialog id="confirm-dialog">
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel">取消</button>
+      <button id="confirm-ok" class="danger">删除</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
